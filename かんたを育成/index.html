@@ -1,0 +1,2403 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252622">
+  <title>かんたクエスト</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e1dac6;
+      --muted: #aaa58f;
+      --paper: #252622;
+      --cream: #191b19;
+      --line: #5b523e;
+      --orange: #b5a16b;
+      --orange-dark: #c5b88f;
+      --green: #777f61;
+      --blue: #66736c;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .3);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 9% 12%, rgba(245, 204, 139, .2), transparent 28rem),
+        radial-gradient(ellipse at 94% 88%, rgba(154, 189, 142, .16), transparent 30rem),
+        var(--cream);
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    }
+    button { font: inherit; }
+    .app { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 27px 0 44px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 48px; height: 48px; border-radius: 17px;
+      background: #f3bf78; box-shadow: inset 0 -4px 0 rgba(164, 101, 44, .12); font-size: 25px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: .04em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .top-meta { display: flex; align-items: center; gap: 9px; }
+    .coin-pill, .level-pill { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,253,248,.8); font-size: 13px; font-weight: 700; }
+    .coin-pill span { margin-right: 5px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+    .main-column { min-width: 0; }
+    .hero-card, .panel, .side-card { border: 1px solid rgba(226, 216, 199, .8); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow); }
+    .hero-card { position: relative; overflow: hidden; min-height: 206px; padding: 25px 28px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(110deg, #fffdf8 0%, #fff8e9 100%); }
+    .hero-card::after { content: ""; position: absolute; width: 210px; height: 210px; right: 100px; top: -135px; border-radius: 50%; background: rgba(245, 202, 137, .2); }
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow { color: var(--orange-dark); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+    .hero-copy h2 { margin: 8px 0 7px; font-size: clamp(22px, 3vw, 29px); }
+    .hero-copy p { margin: 0; max-width: 420px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .hero-illustration { position: relative; z-index: 1; display: grid; place-items: center; width: 145px; height: 145px; flex: 0 0 145px; border: 6px solid rgba(255,255,255,.8); border-radius: 50%; background: #f8d99d; box-shadow: 0 7px 20px rgba(161, 117, 59, .14); }
+    .hero-illustration svg { width: 118px; height: 128px; }
+    .tabs { display: flex; gap: 8px; padding: 6px; margin: 18px 0; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,253,248,.65); }
+    .tab { flex: 1; border: 0; border-radius: 11px; padding: 12px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; transition: .2s; }
+    .tab:hover { color: var(--ink); background: rgba(255,255,255,.65); }
+    .tab[aria-selected="true"] { color: #fff; background: var(--orange); box-shadow: 0 4px 10px rgba(201,110,49,.2); }
+    .panel { padding: 24px; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+    .section-heading h2 { margin: 0 0 5px; font-size: 20px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .training-count { white-space: nowrap; padding: 8px 11px; border-radius: 11px; background: #fff2dd; color: #aa642d; font-size: 12px; font-weight: 800; }
+    .career-card { margin-bottom: 15px; padding: 15px 17px; border: 1px solid #efe4d2; border-radius: 15px; background: linear-gradient(110deg, #fff8e9, #f8f2e8); }
+    .career-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 11px; }
+    .career-phase { color: #865c35; font-size: 13px; font-weight: 900; }
+    .career-year { color: #9a8063; font-size: 11px; font-weight: 800; }
+    .career-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .career-step { height: 6px; border-radius: 99px; background: #e6dece; transition: background .25s; }
+    .career-step.active { background: linear-gradient(90deg, #edb364, #df8749); }
+    .career-caption { display: flex; justify-content: space-between; margin-top: 6px; color: #9a907f; font-size: 9px; }
+    .roulette-machine { overflow: hidden; padding: 15px; border: 4px solid #e1ad4f; border-radius: 23px; background: linear-gradient(145deg, #392848, #201b31 62%, #45324a); box-shadow: inset 0 0 0 2px #785a54, 0 9px 22px rgba(58,38,47,.2); }
+    .machine-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; color: #fff3cd; font-size: 11px; font-weight: 900; }
+    .machine-title { color: #ffd970; font-size: 13px; letter-spacing: .08em; text-shadow: 0 0 10px rgba(255,198,79,.65); }
+    .machine-lights { display: flex; gap: 4px; }
+    .machine-lights i { width: 7px; height: 7px; border-radius: 50%; background: #e55c67; box-shadow: 0 0 7px currentColor; }
+    .machine-lights i:nth-child(2) { background: #f3c45f; }
+    .machine-lights i:nth-child(3) { background: #76d6a1; }
+    .roulette-machine.rolling .machine-lights i { animation: lamp-flash .28s alternate infinite; }
+    .roulette-machine.rolling .machine-lights i:nth-child(2) { animation-delay: .09s; }
+    .roulette-machine.rolling .machine-lights i:nth-child(3) { animation-delay: .18s; }
+    @keyframes lamp-flash { to { filter: brightness(1.8); transform: scale(1.35); } }
+    .machine-window { display: grid; grid-template-columns: 102px 1fr; gap: 12px; align-items: stretch; padding: 10px; border: 2px solid #8e6e60; border-radius: 15px; background: linear-gradient(135deg, #f9e8c2, #f3d9ac); }
+    .score-display { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 162px; border: 3px solid #d5ab56; border-radius: 12px; background: linear-gradient(#fff9e8, #fff0c8); box-shadow: inset 0 0 14px rgba(195,130,45,.15); color: #73502d; text-align: center; }
+    .score-display small { font-size: 9px; font-weight: 900; }
+    .score-value { color: #c65b45; font-size: 51px; font-weight: 1000; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #f7c979; }
+    .score-display span { font-size: 10px; font-weight: 800; }
+    .score-display.late { background: linear-gradient(#fff5dc, #ffe6a1); }
+    .score-display.jackpot { animation: jackpot-flash .65s ease-in-out infinite alternate; }
+    @keyframes jackpot-flash { to { box-shadow: inset 0 0 22px rgba(255,162,50,.48), 0 0 16px rgba(255,211,89,.85); } }
+    .wheel-area { position: relative; display: grid; place-items: center; min-height: 162px; overflow: hidden; border: 2px solid #b38d67; border-radius: 12px; background: radial-gradient(circle at 50% 30%, #fffdf6, #f8f0df); }
+    .wheel { display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; width: 100%; gap: 5px; padding: 12px 9px; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+    .wheel-item { display: grid; place-items: center; gap: 9px; aspect-ratio: .78; padding: 7px 2px; border: 2px solid #eee4d3; border-radius: 12px; background: #fffdf8; color: #625a4c; font-size: 11px; font-weight: 800; transition: .18s; }
+    .wheel-item .emoji { font-size: 25px; }
+    .wheel-item.active { transform: translateY(-5px) scale(1.08); border-color: #ef9b4c; background: #fff1d2; box-shadow: 0 0 0 3px rgba(246,192,87,.3), 0 4px 14px rgba(201,110,49,.24); color: var(--orange-dark); }
+    .wheel-pointer { position: absolute; z-index: 1; top: 4px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 13px solid #db6350; filter: drop-shadow(0 1px 1px #fff); }
+    .spin-history { display: grid; gap: 5px; max-height: 98px; overflow: auto; margin: 8px 0 12px; padding: 8px; border-radius: 11px; background: #f7f4ed; }
+    .spin-history p { margin: 0; color: #6f685c; font-size: 10px; line-height: 1.5; }
+    .run-result { margin: 15px 0; padding: 18px; border: 1px solid #e8dfce; border-radius: 15px; background: linear-gradient(120deg, #fff8e9, #f4f1e7); text-align: center; }
+    .run-result h3 { margin: 0 0 7px; color: #8d5a35; font-size: 17px; }
+    .run-result p { margin: 4px 0; color: #766d5e; font-size: 12px; }
+    .roulette-result { min-height: 28px; margin: 15px 0 12px; text-align: center; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .roulette-result strong { color: var(--orange-dark); }
+    .primary-btn, .battle-btn { display: block; width: 100%; padding: 14px 18px; border: 0; border-radius: 14px; color: white; font-weight: 900; cursor: pointer; transition: transform .15s, filter .15s, opacity .15s; }
+    .primary-btn { background: linear-gradient(135deg, #efa85f, #df8344); box-shadow: 0 6px 13px rgba(201,110,49,.2); }
+    .battle-btn { background: linear-gradient(135deg, #83a879, #608b61); box-shadow: 0 6px 13px rgba(84,127,81,.18); }
+    .primary-btn:hover:not(:disabled), .battle-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
+    button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
+    .training-note { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 11px; }
+    .side-column { display: grid; gap: 16px; }
+    .side-card { padding: 20px; }
+    .side-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 15px; font-size: 15px; }
+    .side-title small { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .character-card { text-align: center; background: linear-gradient(180deg, #fffdf8, #fff8e9); }
+    .character-avatar { display: grid; place-items: center; width: 92px; height: 92px; margin: 2px auto 10px; border: 4px solid white; border-radius: 50%; background: #f7d99d; box-shadow: 0 4px 13px rgba(145,106,52,.12); }
+    .character-avatar svg { width: 77px; height: 83px; }
+    .character-card h2 { margin: 0; font-size: 17px; }
+    .character-card p { margin: 4px 0 13px; color: var(--muted); font-size: 11px; }
+    .hp-track { overflow: hidden; height: 8px; border-radius: 99px; background: #eee9df; }
+    .hp-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #efb15d, #e48c49); transition: width .4s; }
+    .stats-list { display: grid; gap: 12px; }
+    .stat-row { display: grid; grid-template-columns: 58px 1fr 30px; gap: 8px; align-items: center; font-size: 12px; }
+    .stat-name { color: #70695d; font-weight: 700; }
+    .stat-value { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat-track { overflow: hidden; height: 7px; border-radius: 99px; background: #f0ece4; }
+    .stat-fill { height: 100%; border-radius: inherit; background: #e9aa62; transition: width .4s; }
+    .stat-row:nth-child(2) .stat-fill { background: #e9876a; }
+    .stat-row:nth-child(3) .stat-fill { background: #83a879; }
+    .stat-row:nth-child(4) .stat-fill { background: #7b9cc0; }
+    .stat-row:nth-child(5) .stat-fill { background: #a48bc0; }
+    .enemy-card { background: #fbfcf8; }
+    .enemy-card .side-title { margin-bottom: 11px; }
+    .enemy-preview { display: flex; align-items: center; gap: 12px; }
+    .enemy-emoji { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #eef2e9; font-size: 29px; }
+    .enemy-info strong { display: block; font-size: 14px; }
+    .enemy-info span { color: var(--muted); font-size: 11px; }
+    .enemy-card .battle-btn { margin-top: 15px; padding: 12px; font-size: 13px; }
+    .battle-status { margin-top: 9px; color: var(--muted); text-align: center; font-size: 10px; }
+    .battle-log { margin-top: 16px; padding: 15px; border-radius: 14px; background: #f8f6f0; }
+    .battle-log h3 { margin: 0 0 8px; font-size: 12px; }
+    .battle-log p { margin: 5px 0; color: #726b60; font-size: 11px; line-height: 1.55; }
+    .battle-view { display: none; }
+    .battle-view.active { display: block; }
+    .training-view.hidden { display: none; }
+    .battle-arena { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 16px; min-height: 280px; overflow: hidden; padding: 24px 23px 20px; border: 1px solid #e0e7d5; border-radius: 18px; background: linear-gradient(180deg, #cce6e9 0%, #e8f0d7 58%, #b6ce91 59%, #91b47b 100%); }
+    .battle-arena::before, .battle-arena::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+    .battle-arena::before { width: 340px; height: 120px; left: -45px; bottom: 60px; background: #a7c58c; transform: rotate(-8deg); box-shadow: 330px 24px 0 -12px #a0bf83; }
+    .battle-arena::after { width: 62px; height: 62px; right: 12%; top: 24px; background: #fff1bd; box-shadow: 0 0 0 12px rgba(255,241,189,.2), 0 0 34px rgba(255,241,189,.62); }
+    .fighter { position: relative; z-index: 1; min-width: 0; text-align: center; }
+    .fighter-art { position: relative; display: grid; place-items: end center; width: 150px; height: 158px; margin: 0 auto 8px; transform-origin: 50% 100%; }
+    .fighter-art::after { content: ""; position: absolute; z-index: -1; bottom: 2px; left: 50%; width: 92px; height: 15px; border-radius: 50%; background: rgba(57,76,45,.22); transform: translateX(-50%); }
+    .fighter-art svg { width: 132px; height: 148px; overflow: visible; filter: drop-shadow(0 5px 2px rgba(50,65,41,.12)); }
+    .fighter.enemy .fighter-art svg { width: 146px; height: 132px; }
+    .fighter strong { display: block; margin-bottom: 7px; font-size: 13px; }
+    .fighter .hp-track { width: 100%; max-width: 150px; margin: auto; height: 9px; }
+    .fighter .hp-fill { background: #83a879; }
+    .fighter.enemy .hp-fill { background: #d77b68; }
+    .hp-label { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .vs { color: #bc9070; font-weight: 900; font-size: 14px; }
+    .battle-fx { position: absolute; z-index: 3; left: 50%; top: 23%; color: #fff; font-size: 29px; font-weight: 1000; line-height: 1; text-shadow: 0 2px 3px rgba(86,57,35,.4); pointer-events: none; transform: translate(-50%, 0) scale(.5); opacity: 0; }
+    .battle-fx.show { animation: fx-pop .55s ease-out both; }
+    .damage-number { position: absolute; z-index: 4; left: 50%; top: 22px; color: #fff; font-size: 22px; font-weight: 1000; white-space: nowrap; text-shadow: 0 2px 4px #764839, 1px 0 #764839, -1px 0 #764839; pointer-events: none; animation: damage-float .8s ease-out both; }
+    .battle-arena.player-attacking .fighter:not(.enemy) .fighter-art { animation: player-lunge .48s cubic-bezier(.2,.8,.2,1); }
+    .battle-arena.enemy-attacking .fighter.enemy .fighter-art { animation: enemy-lunge .48s cubic-bezier(.2,.8,.2,1); }
+    .battle-arena.player-hit .fighter:not(.enemy) .fighter-art { animation: hit-shake .36s ease-in-out; }
+    .battle-arena.enemy-hit .fighter.enemy .fighter-art { animation: hit-shake .36s ease-in-out; }
+    .battle-arena.player-special .fighter:not(.enemy) .fighter-art::before { content: "✨"; position: absolute; top: 8px; right: 10px; z-index: 2; font-size: 30px; animation: sparkle .48s ease-out; }
+    .battle-arena.enemy-special .fighter.enemy .fighter-art::before { content: "💥"; position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 28px; animation: sparkle .48s ease-out; }
+    .battle-arena.fast-battle.player-attacking .fighter:not(.enemy) .fighter-art,
+    .battle-arena.fast-battle.enemy-attacking .fighter.enemy .fighter-art { animation-duration: .096s; }
+    .battle-arena.fast-battle.player-hit .fighter:not(.enemy) .fighter-art,
+    .battle-arena.fast-battle.enemy-hit .fighter.enemy .fighter-art { animation-duration: .072s; }
+    .battle-arena.fast-battle.player-special .fighter:not(.enemy) .fighter-art::before,
+    .battle-arena.fast-battle.enemy-special .fighter.enemy .fighter-art::before { animation-duration: .096s; }
+    .battle-arena.fast-battle .battle-fx.show { animation-duration: .11s; }
+    .battle-arena.fast-battle .damage-number { animation-duration: .16s; }
+    .battle-arena.speed-2.player-attacking .fighter:not(.enemy) .fighter-art,
+    .battle-arena.speed-2.enemy-attacking .fighter.enemy .fighter-art { animation-duration: .24s; }
+    .battle-arena.speed-2.player-hit .fighter:not(.enemy) .fighter-art,
+    .battle-arena.speed-2.enemy-hit .fighter.enemy .fighter-art { animation-duration: .18s; }
+    .battle-arena.speed-2.player-special .fighter:not(.enemy) .fighter-art::before,
+    .battle-arena.speed-2.enemy-special .fighter.enemy .fighter-art::before { animation-duration: .24s; }
+    .battle-arena.speed-2 .battle-fx.show { animation-duration: .275s; }
+    .battle-arena.speed-2 .damage-number { animation-duration: .4s; }
+    .battle-arena.speed-3.player-attacking .fighter:not(.enemy) .fighter-art,
+    .battle-arena.speed-3.enemy-attacking .fighter.enemy .fighter-art { animation-duration: .16s; }
+    .battle-arena.speed-3.player-hit .fighter:not(.enemy) .fighter-art,
+    .battle-arena.speed-3.enemy-hit .fighter.enemy .fighter-art { animation-duration: .12s; }
+    .battle-arena.speed-3.player-special .fighter:not(.enemy) .fighter-art::before,
+    .battle-arena.speed-3.enemy-special .fighter.enemy .fighter-art::before { animation-duration: .16s; }
+    .battle-arena.speed-3 .battle-fx.show { animation-duration: .183s; }
+    .battle-arena.speed-3 .damage-number { animation-duration: .267s; }
+    @keyframes player-lunge { 40% { transform: translate(52px,-9px) rotate(8deg) scale(1.05); } 75% { transform: translate(40px,0) rotate(-5deg); } }
+    @keyframes enemy-lunge { 40% { transform: translate(-52px,-9px) rotate(-8deg) scale(1.05); } 75% { transform: translate(-40px,0) rotate(5deg); } }
+    @keyframes hit-shake { 20%,60% { transform: translateX(-8px) rotate(-5deg); filter: brightness(1.55); } 40%,80% { transform: translateX(8px) rotate(5deg); } }
+    @keyframes damage-float { 0% { opacity: 0; transform: translate(-50%,10px) scale(.7); } 20% { opacity: 1; transform: translate(-50%,-4px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%,-44px) scale(1); } }
+    @keyframes fx-pop { 0% { opacity: 0; transform: translate(-50%,10px) scale(.5) rotate(-12deg); } 35% { opacity: 1; transform: translate(-50%,-6px) scale(1.2) rotate(7deg); } 100% { opacity: 0; transform: translate(-50%,-30px) scale(1) rotate(0); } }
+    @keyframes sparkle { 0% { opacity: 0; transform: scale(.4) rotate(-25deg); } 45% { opacity: 1; transform: scale(1.3) rotate(15deg); } 100% { opacity: 0; transform: scale(.8) rotate(0); } }
+    .battle-feed { display: grid; gap: 8px; margin-top: 14px; max-height: 205px; overflow: auto; padding: 13px; border: 1px solid #f0e8da; border-radius: 14px; background: #fffdf8; }
+    .battle-feed p { margin: 0; color: #696255; font-size: 12px; line-height: 1.6; }
+    .battle-feed .highlight { color: #52794f; font-weight: 800; }
+    .battle-outcome { min-height: 24px; margin: 13px 0 0; text-align: center; font-weight: 800; font-size: 14px; }
+    .battle-outcome.win { color: #608b61; }
+    .battle-outcome.lose { color: #c66d58; }
+    .toast { position: fixed; left: 50%; bottom: 22px; z-index: 10; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 12px; background: #3d392f; color: white; font-size: 12px; box-shadow: 0 5px 18px rgba(0,0,0,.18); transition: .25s; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .character-card { grid-row: span 2; }
+    }
+    @media (max-width: 520px) {
+      .app { width: min(100% - 22px, 440px); padding-top: 15px; }
+      .topbar { margin-bottom: 14px; }
+      .brand-mark { width: 41px; height: 41px; border-radius: 14px; }
+      .brand h1 { font-size: 18px; }
+      .brand p { font-size: 10px; }
+      .top-meta { gap: 5px; }
+      .coin-pill, .level-pill { padding: 8px 9px; font-size: 11px; }
+      .hero-card { min-height: 170px; padding: 19px; }
+      .hero-copy p { max-width: 235px; font-size: 11px; }
+      .hero-illustration { width: 92px; height: 92px; flex-basis: 92px; border-width: 4px; }
+      .hero-illustration svg { width: 77px; height: 83px; }
+      .panel { padding: 17px 14px; }
+      .section-heading h2 { font-size: 17px; }
+      .section-heading p { font-size: 11px; }
+      .wheel-area { min-height: 190px; }
+      .roulette-machine { padding: 10px; border-width: 3px; }
+      .machine-window { grid-template-columns: 75px 1fr; gap: 7px; padding: 7px; }
+      .score-display { min-height: 132px; }
+      .score-value { font-size: 39px; }
+      .wheel-area { min-height: 132px; }
+      .wheel { gap: 3px; padding: 12px 5px; }
+      .wheel-item { gap: 7px; border-radius: 9px; font-size: 9px; }
+      .wheel-item .emoji { font-size: 19px; }
+      .side-column { gap: 10px; }
+      .side-card { padding: 15px 12px; }
+      .side-title { font-size: 13px; }
+      .stat-row { grid-template-columns: 52px 1fr 24px; gap: 5px; font-size: 10px; }
+      .battle-arena { min-height: 250px; padding: 18px 8px 16px; }
+      .fighter-art { width: 106px; height: 132px; }
+      .fighter-art svg { width: 105px; height: 125px; }
+      .fighter.enemy .fighter-art svg { width: 110px; height: 105px; }
+      .fighter strong { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background-color: #191b19;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 50% 0, #30302a, #191b19 72%);
+      color: #e1dac6;
+    }
+    .app { position: relative; width: min(100%, 820px); height: 100vh; height: 100dvh; min-height: 0; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); overflow: hidden; }
+    .music-mute-button { position: absolute; z-index: 20; top: max(10px, env(safe-area-inset-top)); right: 16px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #625a44; border-radius: 50%; background: rgba(31,32,28,.88); color: #e5d39e; font-size: 17px; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.32); }
+    .music-mute-button:hover { border-color: #b7a16b; filter: brightness(1.12); }
+    .music-mute-button[aria-pressed="true"] { border-color: #817a68; color: #aaa58f; }
+    .topbar, .hero-card, .tabs, .side-column { display: none !important; }
+    .layout, .main-column { display: block; width: 100%; height: 100%; min-height: 0; }
+    #homeView { display: none; }
+    #homeView.active { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: clamp(14px, 3.8vh, 30px); width: 100%; height: 100%; min-height: 0; overflow: hidden; padding: clamp(18px, 5vh, 44px) 18px; border: 1px solid #5b523e; border-radius: 7px; background: radial-gradient(ellipse at 50% 20%, rgba(196,166,96,.19), transparent 44%), linear-gradient(160deg, #30342e, #20221f 66%, #1b1d1b); box-shadow: inset 0 1px #383830, 0 12px 32px rgba(0,0,0,.3); }
+    .history-button { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 5px 8px; border: 1px solid #625a44; border-radius: 4px; background: rgba(31,32,28,.88); color: #c9bd9a; font-size: 9px; font-weight: 800; cursor: pointer; }
+    .history-button span { margin-left: 3px; color: #f0dfad; }
+    .home-brand { grid-row: 2; display: grid; align-content: center; justify-items: center; min-height: 0; text-align: center; }
+    .home-kicker { color: #bdb18a; font-size: 10px; font-weight: 800; letter-spacing: .3em; }
+    .home-title { margin: 12px 0 8px; color: #e6dcc0; font-size: clamp(38px, 12vw, 66px); font-weight: 900; line-height: 1.08; letter-spacing: .14em; text-shadow: 0 3px 1px #171815, 0 0 22px rgba(205,179,112,.16); }
+    .home-title span { display: block; margin-top: 5px; color: #d3bf83; font-size: .62em; letter-spacing: .32em; }
+    .home-tagline { margin: 7px 0 0; color: #aaa58f; font-size: clamp(10px, 3vw, 13px); letter-spacing: .08em; }
+    .home-records { grid-row: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 440px); margin-top: clamp(40px, 6vh, 52px); }
+    .home-record { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 8px; min-width: 0; padding: 14px 12px; border: 1px solid #5b523e; border-radius: 5px; background: linear-gradient(145deg, rgba(62,61,49,.78), rgba(38,39,34,.92)); box-shadow: inset 0 1px rgba(255,255,255,.035); }
+    .home-record span { grid-column: 1 / -1; color: #bdb18a; font-size: clamp(9px, 2.8vw, 11px); font-weight: 700; letter-spacing: .08em; }
+    .home-record strong { color: #e0d1a5; font-size: clamp(27px, 8vw, 38px); line-height: 1; font-variant-numeric: tabular-nums; }
+    .home-record small { padding-bottom: 3px; color: #aaa58f; font-size: 10px; }
+    .home-actions { grid-row: 3; display: grid; gap: 10px; width: min(100%, 360px); }
+    .home-footer { grid-row: 4; display: grid; justify-self: stretch; align-content: end; justify-items: start; gap: 4px; width: 100%; }
+    .probability-button { padding: 5px 9px; border: 1px solid #625a44; border-radius: 4px; background: rgba(42,43,37,.9); color: #d3c28f; font-size: 9px; font-weight: 700; cursor: pointer; }
+    .probability-button:hover { border-color: #b19b60; color: #fff0b0; }
+    .sound-credit { color: rgba(170,165,143,.55); font-size: 8px; font-weight: 500; line-height: 1.2; }
+    #startButton { width: 100%; padding: 13px 14px; border: 1px solid #a48f5d; border-radius: 5px; background: linear-gradient(#62573b, #39372c); color: #f0dfad; font-size: 14px; font-weight: 900; letter-spacing: .12em; box-shadow: inset 0 1px rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.28); cursor: pointer; }
+    #startButton:hover { filter: brightness(1.12); }
+    .home-reset-button { justify-self: center; padding: 6px 10px; border: 1px solid #554d3c; border-radius: 4px; background: rgba(31,32,28,.62); color: #aaa58f; font-size: 9px; font-weight: 700; cursor: pointer; }
+    .home-reset-button:hover { border-color: #8d654e; color: #d3a28b; }
+    #trainingView { display: grid; grid-template-rows: auto minmax(130px, 1.4fr) minmax(145px, .8fr) auto; gap: 6px; width: 100%; height: 100%; min-height: 0; overflow: hidden; padding: 8px; border: 1px solid #5b523e; border-radius: 7px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px), #252622; box-shadow: inset 0 1px #383830, 0 12px 32px rgba(0,0,0,.3); }
+    #trainingView.hidden { display: none !important; }
+    #battleReadyView { display: none; }
+    #battleReadyView.active { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; align-content: stretch; gap: 12px; width: 100%; height: 100%; min-height: 0; overflow: auto; padding: 18px; border: 1px solid #5b523e; border-radius: 7px; background: radial-gradient(ellipse at 50% 0, rgba(183,153,83,.16), transparent 58%), #252622; }
+    .battle-ready-heading { text-align: center; }
+    .ready-kicker { color: #bdb18a; font-size: 9px; font-weight: 900; letter-spacing: .24em; }
+    .battle-ready-heading h2 { margin: 7px 0 5px; color: #e4d7b4; font-size: clamp(19px, 5.5vw, 26px); }
+    .battle-ready-heading p { margin: 0; color: #aaa58f; font-size: 11px; line-height: 1.5; }
+    .battle-ready-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 8px; width: min(100%, 520px); margin: 0 auto; }
+    .ready-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 12px 14px; border: 1px solid #5b523e; border-radius: 5px; background: linear-gradient(145deg, #33342d, #292a25); color: #c6bd9f; font-size: 13px; font-weight: 700; }
+    .ready-stat:last-child { grid-column: 1 / -1; }
+    .ready-stat strong { color: #f0dfad; font-size: clamp(18px, 5vw, 25px); font-variant-numeric: tabular-nums; }
+    .battle-ready-enemy { display: grid; justify-items: center; gap: 4px; padding: 10px; border: 1px solid #625a44; border-radius: 5px; background: rgba(39,42,37,.8); }
+    .battle-ready-enemy span, .battle-ready-enemy small { color: #aaa58f; font-size: 10px; }
+    .battle-ready-enemy strong { color: #d7cba8; font-size: 15px; }
+    .battle-start-button { width: 100%; padding: 13px; border: 1px solid #a48f5d; border-radius: 5px; background: linear-gradient(#62573b, #39372c); color: #f0dfad; font-size: 14px; font-weight: 900; letter-spacing: .08em; cursor: pointer; }
+    .battle-start-button:hover { filter: brightness(1.12); }
+    .training-head { display: flex; align-items: center; min-height: 22px; }
+    .training-title { color: #c5b88f; font-size: clamp(14px, 3.8vw, 18px); font-weight: 800; letter-spacing: .07em; }
+    .training-overview { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; min-height: 0; }
+    .training-character { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid #575847; border-radius: 5px; background: linear-gradient(180deg, transparent 0 69%, rgba(25,27,22,.58) 69.5%), linear-gradient(154deg, transparent 0 54%, #4b5541 54.5% 67%, transparent 67.5%), linear-gradient(205deg, transparent 0 53%, #394438 53.5% 69%, transparent 69.5%), linear-gradient(180deg, #414d4a 0%, #81785c 62%, #4d503d 63%, #30332b 100%); }
+    .training-character::before { content: ""; position: absolute; width: 68px; height: 68px; top: 10%; right: 12%; border-radius: 50%; background: radial-gradient(circle, #d9bf82 0 35%, rgba(217,191,130,.2) 36% 63%, transparent 64%); opacity: .58; }
+    .training-character::after { content: ""; position: absolute; z-index: 0; inset: 55% 0 0; background: linear-gradient(168deg, transparent 0 39%, rgba(38,43,32,.58) 39.5% 100%), linear-gradient(180deg, transparent 0 49%, rgba(28,30,25,.5) 50%); pointer-events: none; }
+    .training-character img { position: relative; z-index: 1; width: auto; height: 100%; max-width: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); }
+    .character-name { position: absolute; z-index: 2; bottom: 4px; left: 50%; transform: translateX(-50%); color: #c9c0a9; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+    .current-stats { display: grid; grid-template-rows: auto repeat(5, minmax(0, 1fr)); min-width: 0; min-height: 0; padding: 8px 10px; border: 1px solid #575847; border-radius: 5px; background: linear-gradient(100deg, #2d302a, #272925); }
+    .current-stats h2 { align-self: center; margin: 0; padding-bottom: 4px; border-bottom: 1px solid #514a38; color: #c5b88f; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+    .current-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(123,115,91,.25); color: #bcb7a8; font-size: clamp(10px, 2.8vw, 12px); }
+    .current-stat:last-child { border-bottom: 0; }
+    .current-stat strong { color: #e0d1a5; font-size: clamp(12px, 3.3vw, 15px); font-variant-numeric: tabular-nums; }
+    .roulette-machine { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 5px; min-width: 0; min-height: 0; overflow: hidden; padding: 6px; border: 2px solid #81724c; border-radius: 6px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 7px), linear-gradient(135deg, #33332d, #242522 50%, #30302a); box-shadow: inset 0 0 0 1px #161715, inset 0 0 18px rgba(0,0,0,.38), 0 5px 14px rgba(0,0,0,.25); }
+    .machine-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; padding: 0 3px 5px; border-bottom: 1px solid #65583b; color: #bdb18a; font-size: 9px; font-weight: 700; letter-spacing: .09em; }
+    .turn-progress { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 2px; width: 68px; }
+    .turn-progress.hidden { display: none; }
+    .turn-progress .turn-mark { display: block; width: 5px; height: 6px; border: 1px solid #ddd; border-radius: 1px; background: #f4f1e8; box-shadow: 0 0 5px rgba(255,255,255,.35); }
+    .turn-progress .turn-mark.mark-green { border-color: #62d47b; background: #47bc61; box-shadow: 0 0 6px rgba(71,188,97,.7); }
+    .turn-progress .turn-mark.mark-red { border-color: #ff7777; background: #e44343; box-shadow: 0 0 7px rgba(228,67,67,.8); }
+    .turn-progress .turn-mark.mark-gold { border-color: #ffe487; background: #f4bd3f; box-shadow: 0 0 8px rgba(244,189,63,.9); }
+    .turn-progress .turn-mark.used { border-color: #514a3a; background: #302f29; box-shadow: none; filter: grayscale(1); opacity: .35; }
+    .rush-badge { display: none; padding: 3px 6px; border: 1px solid #a48a4a; border-radius: 3px; background: #48412e; color: #e4ce8d; font-size: 8px; font-weight: 800; white-space: nowrap; }
+    .rush-badge.show { display: inline-block; }
+    body.rush-mode::before, body.upper-rush-mode::before { content: ""; position: fixed; z-index: 5; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+    body.rush-mode::before { background: radial-gradient(ellipse at 50% 45%, rgba(255,237,156,.1), transparent 62%), linear-gradient(125deg, rgba(255,199,43,.08), rgba(255,229,102,.22)); box-shadow: inset 0 0 110px rgba(255,193,40,.55); opacity: .35; animation: rush-screen-glow 1.8s ease-in-out infinite alternate; }
+    body.upper-rush-mode::before { background: linear-gradient(125deg, rgba(255,42,89,.38), rgba(255,174,42,.32), rgba(255,250,57,.3), rgba(48,255,141,.3), rgba(36,178,255,.36), rgba(170,69,255,.4)); background-size: 280% 280%; box-shadow: inset 0 0 170px rgba(255,255,255,.34); opacity: .52; animation: upper-rush-screen-glow 2.3s linear infinite, upper-rush-screen-pulse .72s ease-in-out infinite alternate; }
+    body.upper-rush-mode::after { content: ""; position: fixed; z-index: 5; inset: -45%; pointer-events: none; mix-blend-mode: screen; opacity: .2; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.38) 0deg 2deg, transparent 2deg 14deg); animation: upper-rush-rays-spin 16s linear infinite; }
+    @keyframes rush-screen-glow { to { opacity: .72; filter: brightness(1.35); } }
+    @keyframes upper-rush-screen-glow { to { background-position: 100% 100%; } }
+    @keyframes upper-rush-screen-pulse { to { opacity: .82; filter: brightness(1.55) saturate(1.55); } }
+    @keyframes upper-rush-rays-spin { to { transform: rotate(360deg); } }
+    #trainingView.rush-mode { border-color: #b19b60; box-shadow: inset 0 0 0 1px #4d442e, 0 0 18px rgba(199,166,77,.18); }
+    #trainingView.rush-mode .training-title, #trainingView.rush-mode .machine-top { color: #e4cd83; }
+    #trainingView.rush-mode .roulette-machine { border-color: #b19b60; box-shadow: inset 0 0 0 1px #161715, inset 0 0 22px rgba(189,156,62,.18), 0 5px 16px rgba(0,0,0,.32); }
+    .slot-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 5px; min-width: 0; min-height: 0; overflow: hidden; }
+    .stat-slot { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto 4px; gap: 3px; min-width: 0; min-height: 0; padding: 4px 3px 3px; border: 1px solid #766a4a; border-radius: 4px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px), linear-gradient(110deg, #393a32, #2c2d28); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.2); }
+    .stat-slot-label { overflow: hidden; color: #c6bd9f; font-size: clamp(8px, 2.5vw, 11px); font-weight: 700; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+    .slot-window { position: relative; display: grid; place-items: center; width: 100%; min-width: 0; min-height: 20px; overflow: hidden; border: 1px solid #a18d5a; border-radius: 3px; background: repeating-linear-gradient(0deg, #d0c8b4 0 1px, #bdb49e 1px 2px, #d0c8b4 2px 13px); box-shadow: inset 0 0 7px rgba(26,25,20,.35), 0 0 0 2px #252520; }
+    .slot-value { color: #3a392f; font-size: clamp(19px, 5.2vw, 33px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 1px rgba(255,255,255,.3); }
+    .slot-value.tier-green { color: #397343; }
+    .slot-value.tier-white { color: #fff; text-shadow: 0 0 2px #38372f, 0 1px 3px #38372f; }
+    .slot-value.tier-red { color: #b52e32; }
+    .slot-value.tier-gold { color: #a37a13; text-shadow: 0 0 5px rgba(232,190,75,.7); }
+    .slot-value.tier-rainbow {
+      color: transparent;
+      background: linear-gradient(110deg, #ed4242 0%, #ed9b32 18%, #e8d63c 36%, #4da64e 54%, #438be0 72%, #9356c5 88%, #ed4242 100%);
+      background-size: 200% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      animation: rainbow-shift 1.8s linear infinite;
+    }
+    .slot-value.tier-rainbow-30 { filter: drop-shadow(0 0 6px rgba(88,225,255,.95)); animation-duration: 1.2s; }
+    .slot-value.tier-rainbow-40 { filter: drop-shadow(0 0 10px rgba(255,117,239,.95)) drop-shadow(0 0 17px rgba(89,210,255,.75)); animation-duration: .8s; }
+    .slot-value.tier-rainbow-50 { filter: drop-shadow(0 0 12px rgba(255,255,255,1)) drop-shadow(0 0 22px rgba(255,193,74,.95)); animation: rainbow-shift .42s linear infinite, upper-rush-value-pulse .48s ease-in-out infinite alternate; }
+    .stat-slot.upper-rush-30.jackpot-vibrate { border-color: #73e5ff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 12px rgba(83,211,255,.62); }
+    .stat-slot.upper-rush-30 .slot-window { border-color: #76eaff; box-shadow: inset 0 0 10px rgba(50,191,255,.48), 0 0 10px rgba(78,215,255,.72); }
+    .stat-slot.upper-rush-40.jackpot-vibrate { border-color: #efa2ff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 0 16px rgba(219,102,255,.75), 0 0 24px rgba(77,211,255,.42); }
+    .stat-slot.upper-rush-40 .slot-window { border-color: #edacff; box-shadow: inset 0 0 12px rgba(198,86,255,.58), 0 0 14px rgba(106,210,255,.8); }
+    .stat-slot.upper-rush-50.jackpot-vibrate { border-color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 0 18px rgba(255,255,255,.9), 0 0 30px rgba(255,194,61,.85), 0 0 42px rgba(179,75,255,.7); }
+    .stat-slot.upper-rush-50 .slot-window { border-color: #fff5b8; box-shadow: inset 0 0 14px rgba(255,255,255,.62), 0 0 18px rgba(255,214,78,.95), 0 0 25px rgba(171,93,255,.8); }
+    @keyframes upper-rush-value-pulse { to { transform: scale(1.14); } }
+    @keyframes rainbow-shift { to { background-position: 200% center; } }
+    .stat-slot.spinning .slot-window { animation: reel-jolt .1s ease-in-out infinite alternate; border-color: #d3b86c; }
+    .stat-slot.spinning .slot-value { filter: blur(.7px); }
+    .stat-slot.jackpot-vibrate { animation: jackpot-shake .62s ease-in-out; border-color: #d6bc69; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 0 10px rgba(214,188,105,.65); }
+    @keyframes jackpot-shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      12%, 52%, 88% { transform: translateX(-3px) rotate(-1deg); }
+      24%, 64% { transform: translateX(3px) rotate(1deg); }
+      36%, 76% { transform: translateX(-2px) rotate(-.6deg); }
+    }
+    .slot-range { color: #a89c7a; font-size: 8px; font-weight: 600; text-align: center; white-space: nowrap; }
+    .slot-lamp { justify-self: center; width: 5px; height: 5px; border: 1px solid #79704f; border-radius: 50%; background: #55513e; }
+    .stat-slot.spinning .slot-lamp { background: #c1a55d; box-shadow: 0 0 5px rgba(193,165,93,.7); }
+    @keyframes reel-jolt { to { transform: translateY(1px); box-shadow: inset 0 0 9px rgba(46,39,24,.6); } }
+    .training-controls { display: grid; grid-template-columns: 1fr; gap: 5px; }
+    .training-message { min-height: 14px; margin: 0; color: #aaa58f; font-size: 9px; font-weight: 600; text-align: center; }
+    .primary-btn, .battle-btn { border: 1px solid #89784e; border-radius: 5px; background: linear-gradient(#514a37, #39372c); color: #e3d6af; box-shadow: inset 0 1px rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.3); }
+    .primary-btn:hover:not(:disabled), .battle-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    #spinButton { padding: 9px 12px; border-radius: 5px; font-size: 12px; letter-spacing: .06em; }
+    #battleView.active { display: grid; grid-template-rows: auto minmax(150px, 1fr) minmax(48px, 10vh) auto auto auto auto; gap: 5px; width: 100%; height: 100%; min-height: 0; overflow: hidden; padding: 8px; border: 1px solid #5b523e; border-radius: 7px; background: #252622; }
+    #battleView.result-mode { display: grid; grid-template-rows: minmax(0, 1fr); align-content: center; }
+    #battleView.result-mode .section-heading, #battleView.result-mode .battle-arena, #battleView.result-mode .battle-feed, #battleView.result-mode .battle-outcome, #battleView.result-mode .training-note { display: none; }
+    #battleView.result-mode .run-result:not([hidden]) { display: grid; align-content: center; gap: 12px; width: min(100%, 520px); height: 100%; margin: 0 auto; padding: 18px; }
+    #battleView .section-heading { position: relative; display: block; padding-top: 38px; margin: 0; }
+    #battleView .section-heading h2 { margin: 0; color: #d0c19a; font-size: 15px; }
+    #battleView .section-heading p, #battleView .training-note { color: #aaa58f; font-size: 9px; line-height: 1.35; }
+    #battleView .training-count { position: absolute; top: 0; left: 50%; transform: translateX(-50%); padding: 5px 8px; border: 1px solid #665a3e; border-radius: 4px; background: #343329; color: #cbbb8a; font-size: 10px; }
+    #battleView .battle-speed-control { position: absolute; top: 0; left: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 4px; width: 145px; padding: 4px; border: 1px solid #625a44; border-radius: 4px; background: rgba(31,32,28,.94); box-shadow: 0 2px 7px rgba(0,0,0,.3); }
+    #battleView .battle-speed-label { color: #bdb18a; font-size: 8px; font-weight: 800; }
+    #battleView .battle-speed-options { display: flex; gap: 2px; }
+    #battleView .battle-speed-option { min-width: 20px; padding: 2px 3px; border: 1px solid #5b523e; border-radius: 3px; background: #292a25; color: #c6bd9f; font-size: 8px; font-weight: 800; line-height: 1.1; cursor: pointer; }
+    #battleView .battle-speed-option[aria-pressed="true"] { border-color: #cfb66f; background: #554a32; color: #fff0b0; box-shadow: 0 0 6px rgba(207,182,111,.35); }
+    #battleView .battle-speed-option:focus-visible { outline: 2px solid #f0dfad; outline-offset: 1px; }
+    #battleView .battle-speed-status { grid-column: 1 / -1; color: #aaa58f; font-size: 7px; font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; }
+    #battleView .battle-speed-control.hp-override .battle-speed-status { color: #f0dfad; }
+    #battleView .battle-arena {
+      min-height: 0; height: 100%; padding: 7px 10px; border-color: #555744;
+      background:
+        radial-gradient(ellipse 42px 12px at 17% 23%, rgba(245,248,235,.42) 0 52%, transparent 56%),
+        radial-gradient(ellipse 52px 14px at 75% 30%, rgba(245,248,235,.3) 0 52%, transparent 56%),
+        linear-gradient(153deg, transparent 0 44%, rgba(100,119,99,.5) 44.3% 55%, transparent 55.3%),
+        linear-gradient(207deg, transparent 0 45%, rgba(126,146,110,.42) 45.3% 53%, transparent 53.3%),
+        linear-gradient(180deg, #3a4543 0%, #465047 57%, #42483a 58%, #33392e 100%);
+    }
+    #battleView .battle-arena::before { background: #41483b; box-shadow: 330px 24px 0 -12px #3b4336; }
+    #battleView .battle-arena::after { background: #a79b71; opacity: .18; box-shadow: none; }
+    #battleView .battle-arena.streak-100 {
+      background:
+        radial-gradient(circle at 9% 17%, rgba(255,255,255,.85) 0 1px, transparent 2px),
+        radial-gradient(circle at 24% 31%, rgba(255,255,255,.68) 0 1px, transparent 2px),
+        radial-gradient(circle at 57% 13%, rgba(255,255,255,.75) 0 1px, transparent 2px),
+        radial-gradient(circle at 72% 34%, rgba(206,221,255,.7) 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 20%, rgba(206,207,255,.22) 0 27px, transparent 29px),
+        linear-gradient(180deg, #1d294b 0%, #465b8a 56%, #343a5a 57%, #222837 100%);
+    }
+    #battleView .battle-arena.streak-100::before { background: #343d68; box-shadow: 330px 24px 0 -12px #2c365b; }
+    #battleView .battle-arena.streak-100::after { width: 43px; height: 43px; right: 12%; top: 11%; background: #e5e5ff; opacity: .72; box-shadow: 0 0 24px rgba(204,207,255,.75); }
+    #battleView .battle-arena.streak-200 {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,230,174,.85) 0 1px, transparent 2px),
+        radial-gradient(circle at 33% 29%, rgba(255,196,138,.72) 0 1px, transparent 2px),
+        radial-gradient(circle at 60% 13%, rgba(255,232,187,.8) 0 1px, transparent 2px),
+        radial-gradient(circle at 79% 30%, rgba(255,172,111,.8) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 76% 21%, rgba(255,113,68,.22) 0 8%, transparent 8.5%),
+        linear-gradient(180deg, #382039 0%, #813f48 53%, #552f3b 54%, #281e29 100%);
+    }
+    #battleView .battle-arena.streak-200::before { background: #633742; box-shadow: 330px 24px 0 -12px #4e2c39; }
+    #battleView .battle-arena.streak-200::after { width: 48px; height: 48px; right: 12%; top: 10%; background: #ffb36b; opacity: .88; box-shadow: 0 0 12px #ff895c, 0 0 34px rgba(255,104,75,.8); }
+    #battleView .battle-arena.streak-300 {
+      --terrain-near: #354d39; --terrain-far: #40553e; --orb-color: #ffe2a0; --orb-glow: rgba(255,219,145,.7);
+      background: radial-gradient(ellipse at 74% 23%, rgba(255,226,160,.28) 0 8%, transparent 8.5%), radial-gradient(ellipse at 20% 39%, rgba(204,231,191,.22) 0 12%, transparent 12.5%), linear-gradient(180deg, #344c65 0%, #97ad9a 54%, #566a4b 55%, #27382f 100%);
+    }
+    #battleView .battle-arena.streak-400 {
+      --terrain-near: #76533a; --terrain-far: #896346; --orb-color: #fff0b0; --orb-glow: rgba(255,194,105,.72);
+      background: radial-gradient(ellipse at 76% 21%, rgba(255,199,112,.3) 0 11%, transparent 11.5%), linear-gradient(165deg, transparent 0 59%, rgba(239,185,112,.22) 59.3% 60%, transparent 60.3%), linear-gradient(180deg, #764e56 0%, #d69770 54%, #aa774d 55%, #503b32 100%);
+    }
+    #battleView .battle-arena.streak-500 {
+      --terrain-near: #344f68; --terrain-far: #3e6075; --orb-color: #e2fbff; --orb-glow: rgba(137,232,255,.82);
+      background: radial-gradient(ellipse at 28% 22%, rgba(149,241,255,.32) 0 10%, transparent 10.5%), radial-gradient(ellipse at 66% 31%, rgba(132,211,255,.22) 0 13%, transparent 13.5%), linear-gradient(180deg, #102d52 0%, #397b9a 54%, #456f83 55%, #243d52 100%);
+    }
+    #battleView .battle-arena.streak-600 {
+      --terrain-near: #174e67; --terrain-far: #20647a; --orb-color: #9af4ed; --orb-glow: rgba(95,246,225,.8);
+      background: radial-gradient(ellipse at 20% 57%, rgba(89,224,208,.42) 0 13%, transparent 13.5%), radial-gradient(ellipse at 72% 54%, rgba(66,196,205,.36) 0 18%, transparent 18.5%), linear-gradient(180deg, #09283e 0%, #12627a 53%, #124c62 54%, #102d43 100%);
+    }
+    #battleView .battle-arena.streak-700 {
+      --terrain-near: #49365f; --terrain-far: #5a4070; --orb-color: #e3b4ff; --orb-glow: rgba(208,125,255,.88);
+      background: radial-gradient(ellipse at 25% 35%, rgba(196,133,255,.35) 0 15%, transparent 15.5%), radial-gradient(ellipse at 68% 18%, rgba(129,108,255,.27) 0 17%, transparent 17.5%), conic-gradient(from 220deg at 52% 54%, transparent 0 15%, rgba(220,178,255,.18) 15.5% 16%, transparent 16.5% 40%, rgba(155,126,255,.15) 40.5% 41%, transparent 41.5%), linear-gradient(180deg, #24183e 0%, #594475 55%, #433653 56%, #211c32 100%);
+    }
+    #battleView .battle-arena.streak-800 {
+      --terrain-near: #3e4758; --terrain-far: #4a5365; --orb-color: #d7e6ff; --orb-glow: rgba(164,195,255,.78);
+      background: linear-gradient(112deg, transparent 0 42%, rgba(198,218,255,.5) 42.2% 42.5%, transparent 42.8%), linear-gradient(118deg, transparent 0 69%, rgba(164,204,255,.3) 69.2% 69.5%, transparent 69.8%), radial-gradient(ellipse at 78% 20%, rgba(176,197,255,.25) 0 12%, transparent 12.5%), linear-gradient(180deg, #222b45 0%, #4e5871 55%, #465064 56%, #242b38 100%);
+    }
+    #battleView .battle-arena.streak-900 {
+      --terrain-near: #472b50; --terrain-far: #57365d; --orb-color: #ff9ee8; --orb-glow: rgba(255,110,216,.84);
+      background: radial-gradient(ellipse at 23% 34%, rgba(255,89,177,.32) 0 14%, transparent 14.5%), radial-gradient(ellipse at 72% 22%, rgba(123,97,255,.38) 0 20%, transparent 20.5%), radial-gradient(ellipse at 52% 47%, rgba(255,180,118,.2) 0 7%, transparent 7.5%), linear-gradient(180deg, #1d173b 0%, #53365b 55%, #412b4b 56%, #201b31 100%);
+    }
+    #battleView .battle-arena.streak-1000 {
+      --terrain-near: #66502e; --terrain-far: #79603a; --orb-color: #fff8cc; --orb-glow: rgba(255,225,129,.95);
+      background: repeating-conic-gradient(from 0deg at 76% 22%, rgba(255,224,135,.13) 0 4deg, transparent 4deg 12deg), radial-gradient(ellipse at 76% 22%, rgba(255,230,151,.42) 0 12%, transparent 12.5%), linear-gradient(180deg, #604b43 0%, #c29457 53%, #896d42 54%, #39352d 100%);
+    }
+    #battleView .battle-arena.streak-300::before, #battleView .battle-arena.streak-400::before, #battleView .battle-arena.streak-500::before, #battleView .battle-arena.streak-600::before, #battleView .battle-arena.streak-700::before, #battleView .battle-arena.streak-800::before, #battleView .battle-arena.streak-900::before, #battleView .battle-arena.streak-1000::before { background: var(--terrain-near); box-shadow: 330px 24px 0 -12px var(--terrain-far); }
+    #battleView .battle-arena.streak-300::after, #battleView .battle-arena.streak-400::after, #battleView .battle-arena.streak-500::after, #battleView .battle-arena.streak-600::after, #battleView .battle-arena.streak-700::after, #battleView .battle-arena.streak-800::after, #battleView .battle-arena.streak-900::after, #battleView .battle-arena.streak-1000::after { width: 46px; height: 46px; right: 12%; top: 10%; background: var(--orb-color); opacity: .82; box-shadow: 0 0 28px var(--orb-glow); }
+    #battleView .fighter-art { height: clamp(72px, 17vh, 112px); margin-bottom: 4px; }
+    #battleView .fighter-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 5px 2px rgba(0,0,0,.18)); }
+    #battleView .fighter strong { margin-bottom: 4px; color: #e1dac6; }
+    #battleView .fighter .hp-track { border: 1px solid #655d45; background: #292b26; }
+    #battleView .fighter .hp-fill { background: #7d8769; }
+    #battleView .fighter.enemy .hp-fill { background: #896553; }
+    #battleView .hp-label { margin-top: 3px; color: #b6b09b; }
+    #battleView .vs { color: #b6a879; }
+    .boss-announcement { position: fixed; z-index: 22; top: 50%; left: 0; width: 100vw; padding: clamp(14px, 3.5vh, 26px) 10px; border-top: 2px solid #d5bd79; border-bottom: 2px solid #d5bd79; background: linear-gradient(90deg, rgba(37,34,27,0), rgba(37,34,27,.96) 12%, rgba(37,34,27,.96) 88%, rgba(37,34,27,0)); color: #f0dfad; font-size: clamp(25px, 8vw, 60px); font-weight: 1000; letter-spacing: .15em; line-height: 1.15; text-align: center; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.85); box-shadow: 0 10px 28px rgba(0,0,0,.36); opacity: 0; visibility: hidden; transform: translateY(-60%) scaleY(.55); pointer-events: none; }
+    .boss-announcement.show { visibility: visible; animation: boss-announcement-pop 1.8s cubic-bezier(.18,.8,.2,1) both; }
+    .boss-announcement.midboss { border-color: #b9d88d; background: linear-gradient(90deg, rgba(24,37,29,0), rgba(34,52,36,.97) 12%, rgba(34,52,36,.97) 88%, rgba(24,37,29,0)); color: #e0f0b5; box-shadow: 0 10px 30px rgba(0,0,0,.4), 0 0 22px rgba(174,209,119,.3); }
+    .boss-announcement.boss { border-color: #e3a06d; background: linear-gradient(90deg, rgba(45,21,19,0), rgba(76,29,25,.98) 12%, rgba(76,29,25,.98) 88%, rgba(45,21,19,0)); color: #ffd1a0; box-shadow: 0 10px 34px rgba(0,0,0,.48), 0 0 28px rgba(226,127,87,.48); }
+    @keyframes boss-announcement-pop { 0% { opacity: 0; transform: translateY(-60%) scaleY(.55); } 12%, 78% { opacity: 1; transform: translateY(-50%) scaleY(1); } 100% { opacity: 0; transform: translateY(-46%) scaleY(1.02); } }
+    .streak-announcement { position: fixed; z-index: 23; top: max(64px, calc(env(safe-area-inset-top) + 54px)); left: max(12px, calc((100vw - 820px) / 2 + 16px)); padding: 8px 18px 8px 12px; border-top: 1px solid #e4c869; border-bottom: 1px solid #e4c869; border-left: 4px solid #ffe58a; background: linear-gradient(90deg, rgba(55,43,23,.98), rgba(55,43,23,.62)); color: #fff0b5; font-size: clamp(15px, 4vw, 22px); font-weight: 1000; letter-spacing: .08em; text-shadow: 0 2px 6px #19140b; box-shadow: 0 5px 18px rgba(0,0,0,.42), 0 0 16px rgba(241,195,69,.28); opacity: 0; visibility: hidden; transform: translateX(-120%); pointer-events: none; }
+    .streak-announcement.show { visibility: visible; animation: streak-announcement-in 2.1s cubic-bezier(.16,.8,.2,1) both; }
+    @keyframes streak-announcement-in { 0% { opacity: 0; transform: translateX(-120%); } 14%, 78% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(-8%); } }
+    #battleView .battle-feed { max-height: none; min-height: 0; height: 100%; overflow: hidden; gap: 3px; margin: 0; padding: 6px 9px; border-color: #4b493c; background: #20211f; }
+    #battleView .battle-feed p { color: #c3bdab; font-size: 9px; line-height: 1.25; }
+    #battleView .battle-feed .highlight { color: #c7b77d; }
+    #battleView .battle-outcome { min-height: 0; margin: 0; color: #d1c49e; font-size: 12px; }
+    #battleView .battle-outcome.lose { color: #c78d79; }
+    #battleView .run-result { margin: 0; padding: 7px 10px; border-color: #65583b; border-radius: 4px; background: #302f28; }
+    #battleView #battleButton[hidden] { display: none !important; }
+    #battleView .run-result h3 { margin: 0 0 3px; color: #d0c19a; font-size: 14px; }
+    #battleView .run-result p { margin: 0; color: #b8b09b; font-size: 10px; }
+    .result-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .result-stat-grid div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border: 1px solid #5b523e; border-radius: 4px; color: #c0bba9; font-size: 10px; }
+    .result-stat-grid strong { color: #ead9a7; font-variant-numeric: tabular-nums; }
+    #battleView > div[style] { margin: 0 !important; }
+    #battleView .battle-btn { padding: 9px 12px; font-size: 12px; }
+    #battleView .training-note { margin: 0; text-align: center; }
+    .toast { border: 1px solid #6b6045; border-radius: 4px; background: #272823; color: #e1dac6; }
+    .history-overlay { position: fixed; inset: 0; z-index: 28; display: grid; place-items: center; padding: 12px; background: rgba(5,7,8,.82); }
+    .history-overlay[hidden] { display: none; }
+    .history-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; width: min(720px, 100%); max-height: min(88vh, 760px); overflow: hidden; padding: 14px; border: 1px solid #81734e; border-radius: 7px; background: #252622; box-shadow: 0 12px 45px rgba(0,0,0,.65); }
+    .probability-panel { grid-template-rows: auto minmax(0, 1fr); width: min(620px, 100%); }
+    .history-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .history-header small { color: #bdb18a; font-size: 8px; font-weight: 900; letter-spacing: .2em; }
+    .history-header h2 { margin: 3px 0 0; color: #e4d7b4; font-size: 17px; }
+    .history-header button { width: 32px; height: 32px; border: 1px solid #625a44; border-radius: 50%; background: #30312b; color: #e1dac6; font-size: 22px; cursor: pointer; }
+    .probability-content { display: grid; align-content: start; gap: 8px; min-height: 0; overflow: auto; padding-right: 3px; }
+    .probability-section { padding: 8px 10px; border: 1px solid #4f4b3b; border-radius: 4px; background: #2b2c26; }
+    .probability-section h3 { margin: 0 0 5px; color: #e0d1a5; font-size: 11px; }
+    .probability-section p, .probability-section li { margin: 3px 0; color: #c4bda9; font-size: 10px; line-height: 1.45; }
+    .probability-section ul { margin: 0; padding-left: 17px; }
+    .probability-table { width: 100%; border-collapse: collapse; color: #c4bda9; font-size: 10px; text-align: left; }
+    .probability-table th, .probability-table td { padding: 4px 5px; border-bottom: 1px solid rgba(123,115,91,.25); vertical-align: top; }
+    .probability-table th { color: #bdb18a; font-weight: 700; }
+    .history-best { margin: 0; padding: 8px 10px; border: 1px solid #655a3e; border-radius: 4px; color: #c6bd9f; font-size: 11px; }
+    .history-best strong { color: #f0dfad; font-size: 16px; }
+    .history-empty { margin: 0; color: #aaa58f; font-size: 12px; text-align: center; }
+    .history-list { display: grid; align-content: start; gap: 8px; overflow: auto; min-height: 0; }
+    .history-entry { display: grid; gap: 7px; padding: 10px; border: 1px solid #4f4b3b; border-radius: 5px; background: #2b2c26; }
+    .history-entry header { display: flex; justify-content: space-between; gap: 8px; color: #aaa58f; font-size: 9px; }
+    .history-entry header strong { color: #e4d7b4; font-size: 12px; }
+    .history-entry p { margin: 0; color: #c4b98e; font-size: 10px; }
+    .history-entry-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 4px; }
+    .history-entry-stats div { display: flex; justify-content: space-between; gap: 3px; padding: 4px 5px; border-radius: 3px; background: #20211e; color: #aaa58f; font-size: 8px; }
+    .history-entry-stats strong { color: #dfd3ad; }
+    .rush-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle, rgba(91,70,38,.96), rgba(20,21,19,.98) 72%); opacity: 0; visibility: hidden; pointer-events: none; }
+    .rush-overlay.show { visibility: visible; pointer-events: auto; animation: rush-overlay-in 2.1s ease-out both; }
+    .rush-overlay::before { content: ""; position: absolute; inset: -55%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.17) 0deg 7deg, transparent 7deg 18deg); animation: rush-rays-spin 8s linear infinite; }
+    .rush-overlay::after { content: ""; position: absolute; width: min(78vw, 430px); aspect-ratio: 1; border: 2px solid rgba(255,224,132,.72); border-radius: 50%; box-shadow: 0 0 25px rgba(255,211,89,.5), inset 0 0 25px rgba(255,211,89,.3); animation: rush-ring .9s ease-out both; }
+    .rush-award { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; text-align: center; transform: scale(.3) rotate(-8deg); animation: rush-award-pop .75s cubic-bezier(.16,1.3,.35,1) .12s both; }
+    .rush-award small { color: #fff3c8; font-size: clamp(12px, 3vw, 16px); font-weight: 800; letter-spacing: .24em; text-shadow: 0 2px 6px #291b10; }
+    .rush-award strong { color: transparent; background: linear-gradient(110deg, #ff4658 0%, #ffb82e 18%, #fff45b 34%, #39d883 50%, #35c8ff 67%, #a65dff 83%, #ff4db8 100%); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; font-size: clamp(38px, 11vw, 82px); font-weight: 1000; line-height: 1.08; letter-spacing: .04em; white-space: nowrap; -webkit-text-stroke: 1px rgba(255,255,255,.7); filter: drop-shadow(0 5px 1px rgba(40,25,18,.75)) drop-shadow(0 0 18px rgba(255,221,94,.85)); animation: rainbow-shift 1.3s linear infinite; }
+    .rush-award span { color: #fff2bd; font-size: clamp(16px, 4vw, 22px); font-weight: 900; letter-spacing: .12em; text-shadow: 0 2px 6px #291b10; }
+    @keyframes rush-overlay-in { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes rush-rays-spin { to { transform: rotate(360deg); } }
+    @keyframes rush-ring { 0% { transform: scale(.25); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(1.12); opacity: 0; } }
+    @keyframes rush-award-pop { 0% { transform: scale(.3) rotate(-8deg); } 75% { transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+    .app.awakening-freeze { filter: brightness(.06) saturate(.25); pointer-events: none; }
+    .app.awakening-freeze .layout, .app.awakening-freeze .layout * { animation-play-state: paused !important; }
+    .app.revive-freeze { filter: brightness(.04) saturate(.2); pointer-events: none; }
+    .app.revive-freeze .layout, .app.revive-freeze .layout * { animation-play-state: paused !important; }
+    body.awakening-shake-1 { --shake-x: 2px; --shake-x-negative: -2px; --shake-iterations: 1; }
+    body.awakening-shake-2 { --shake-x: 4px; --shake-x-negative: -4px; --shake-iterations: 2; }
+    body.awakening-shake-3 { --shake-x: 7px; --shake-x-negative: -7px; --shake-iterations: 3; }
+    body.awakening-shake-4 { --shake-x: 10px; --shake-x-negative: -10px; --shake-iterations: 4; }
+    body.awakening-shake-5 { --shake-x: 14px; --shake-x-negative: -14px; --shake-iterations: 5; }
+    body[class*="awakening-shake-"] .app { animation: awakening-screen-shake .36s ease-in-out var(--shake-iterations); }
+    @keyframes awakening-screen-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(var(--shake-x-negative)); } 40%, 80% { transform: translateX(var(--shake-x)); } }
+    .awakening-overlay { position: fixed; inset: 0; z-index: 21; display: grid; place-items: center; overflow: hidden; background: rgba(0,0,0,.97); opacity: 0; visibility: hidden; pointer-events: none; }
+    .awakening-overlay.show { visibility: visible; pointer-events: auto; animation: awakening-overlay-in 2.25s ease-out both; }
+    .awakening-overlay::before { content: ""; position: absolute; inset: -55%; background: repeating-conic-gradient(from 0deg, rgba(244,215,145,.2) 0deg 5deg, transparent 5deg 16deg); animation: awakening-rays-spin 10s linear infinite; }
+    .awakening-overlay::after { content: ""; position: absolute; width: min(74vw, 400px); aspect-ratio: 1; border: 2px solid rgba(241,211,135,.8); border-radius: 50%; box-shadow: 0 0 32px rgba(245,207,110,.48), inset 0 0 30px rgba(245,207,110,.28); animation: awakening-ring .95s ease-out both; }
+    .awakening-overlay.level-1::before { opacity: .14; }
+    .awakening-overlay.level-2::before { opacity: .32; }
+    .awakening-overlay.level-3::before { opacity: .52; }
+    .awakening-overlay.level-4::before { opacity: .72; }
+    .awakening-overlay.level-5::before { opacity: .95; animation-duration: 2.6s; }
+    .awakening-overlay.level-2::after { border-color: rgba(255,215,132,.95); box-shadow: 0 0 42px rgba(255,204,91,.65), inset 0 0 34px rgba(255,204,91,.4); }
+    .awakening-overlay.level-3::after { border-color: rgba(210,160,255,.95); box-shadow: 0 0 52px rgba(173,112,255,.72), inset 0 0 42px rgba(173,112,255,.45); }
+    .awakening-overlay.level-4::after, .awakening-overlay.level-5::after { border-width: 4px; border-color: rgba(133,222,255,.98); box-shadow: 0 0 64px rgba(78,198,255,.8), inset 0 0 48px rgba(78,198,255,.52); }
+    .awakening-overlay.level-2 .awakening-award strong { color: #ffd782; text-shadow: 0 3px 1px #684a20, 0 0 28px rgba(255,203,91,.95); }
+    .awakening-overlay.level-3 .awakening-award strong { color: #d7b4ff; text-shadow: 0 3px 1px #482b72, 0 0 34px rgba(178,113,255,.95); }
+    .awakening-overlay.level-4 .awakening-award strong { color: #a7eaff; text-shadow: 0 3px 1px #245a79, 0 0 40px rgba(81,205,255,1); }
+    .awakening-overlay.level-5 .awakening-award strong { color: transparent; background: linear-gradient(110deg, #ff4658 0%, #ffb82e 18%, #fff45b 34%, #39d883 50%, #35c8ff 67%, #a65dff 83%, #ff4db8 100%); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0 0 24px rgba(255,221,94,.95)); animation: rainbow-shift .65s linear infinite; }
+    .awakening-award { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; text-align: center; transform: scale(.4); animation: awakening-award-pop .7s cubic-bezier(.16,1.3,.35,1) .1s both; }
+    .awakening-award small { color: #e5d6a5; font-size: clamp(11px, 3vw, 15px); font-weight: 800; letter-spacing: .28em; text-shadow: 0 2px 8px #17140d; }
+    .awakening-award strong { color: #f3d982; font-size: clamp(48px, 14vw, 92px); font-weight: 1000; line-height: 1; letter-spacing: .16em; text-shadow: 0 3px 1px #684a20, 0 0 20px rgba(250,220,130,.85); }
+    .awakening-award span { padding: 8px 14px; border: 1px solid rgba(239,215,151,.65); border-radius: 999px; background: rgba(26,26,20,.62); color: #fff2c2; font-size: clamp(17px, 4.5vw, 24px); font-weight: 900; letter-spacing: .08em; text-shadow: 0 2px 6px #201a10; box-shadow: 0 0 18px rgba(239,215,151,.2); }
+    @keyframes awakening-overlay-in { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes awakening-rays-spin { to { transform: rotate(360deg); } }
+    @keyframes awakening-ring { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: .95; } 100% { transform: scale(1.12); opacity: 0; } }
+    @keyframes awakening-award-pop { 0% { transform: scale(.4); } 75% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    .kanta-cutin-overlay, .revive-overlay { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: rgba(5,9,14,.86); opacity: 0; visibility: hidden; pointer-events: none; }
+    .kanta-cutin-overlay { z-index: 25; }
+    .revive-overlay { z-index: 26; background: rgba(4,8,14,.94); }
+    .kanta-cutin-overlay.show, .revive-overlay.show { visibility: visible; pointer-events: auto; animation: kanta-cutin-in 1.8s ease-out both; }
+    .kanta-cutin-panel { position: relative; display: grid; grid-template-columns: minmax(112px, 30vw) 1fr; align-items: center; gap: clamp(8px, 3vw, 24px); width: min(940px, 100vw); min-height: 190px; padding: 12px clamp(12px, 4vw, 38px); border-top: 2px solid #e8c85e; border-bottom: 2px solid #e8c85e; background: linear-gradient(105deg, rgba(46,34,18,.2), rgba(55,43,27,.97) 18%, rgba(35,34,31,.98)); box-shadow: 0 12px 35px rgba(0,0,0,.6), 0 0 28px rgba(241,195,69,.28); transform: skewY(-2deg) translateX(100%); }
+    .kanta-cutin-overlay.show .kanta-cutin-panel, .revive-overlay.show .kanta-cutin-panel { animation: kanta-cutin-sweep .65s cubic-bezier(.14,.8,.2,1) both; }
+    .kanta-cutin-panel.revive { border-color: #83d8f6; background: linear-gradient(105deg, rgba(13,42,59,.25), rgba(17,55,76,.97) 18%, rgba(22,31,42,.98)); box-shadow: 0 12px 35px rgba(0,0,0,.65), 0 0 30px rgba(91,204,244,.35); }
+    .kanta-cutin-panel.upper-rush { border: 3px solid #fff078; background: linear-gradient(105deg, rgba(68,40,9,.3), rgba(112,67,13,.98) 18%, rgba(48,36,23,.99)); box-shadow: 0 12px 40px rgba(0,0,0,.65), 0 0 38px rgba(255,215,73,.55); }
+    .kanta-cutin-overlay.show .kanta-cutin-panel.upper-rush { animation: kanta-cutin-sweep .65s cubic-bezier(.14,.8,.2,1) both, upper-rush-panel-flash .42s ease-in-out .65s infinite alternate; }
+    .kanta-cutin-panel.upper-rush .kanta-cutin-copy strong { color: transparent; background: linear-gradient(100deg, #fff 0%, #fff45b 18%, #63f4ff 38%, #ff8fe7 58%, #fff 78%, #fff45b 100%); background-size: 220% 100%; background-clip: text; -webkit-background-clip: text; font-size: clamp(28px, 8vw, 58px); text-shadow: none; filter: drop-shadow(0 0 18px rgba(255,241,112,.95)); animation: upper-rush-title-shine .7s linear infinite; }
+    @keyframes upper-rush-title-shine { to { background-position: -220% 0; } }
+    @keyframes upper-rush-panel-flash { to { border-color: #fff; filter: brightness(1.45); box-shadow: 0 12px 45px rgba(0,0,0,.7), 0 0 75px rgba(255,255,255,.85), 0 0 130px rgba(255,65,215,.6), inset 0 0 28px rgba(255,255,255,.55); } }
+    .kanta-cutin-image { align-self: end; width: 100%; height: clamp(160px, 34vh, 260px); object-fit: contain; object-position: center bottom; filter: drop-shadow(0 5px 8px rgba(0,0,0,.55)); }
+    .kanta-cutin-overlay.show .kanta-cutin-image, .revive-overlay.show .kanta-cutin-image { animation: kanta-cutin-character .65s cubic-bezier(.14,.8,.2,1) both; }
+    .kanta-cutin-copy { display: grid; justify-items: start; gap: 8px; text-align: left; transform: skewY(2deg); }
+    .kanta-cutin-copy small { color: #ffe89a; font-size: clamp(10px, 2.5vw, 14px); font-weight: 900; letter-spacing: .24em; text-shadow: 0 2px 6px #000; }
+    .kanta-cutin-copy strong { color: #fff3c0; font-size: clamp(21px, 6vw, 42px); font-weight: 1000; line-height: 1.25; letter-spacing: .04em; text-shadow: 0 3px 4px #000, 0 0 20px rgba(255,218,108,.5); }
+    .kanta-cutin-copy span { color: #eee5ce; font-size: clamp(12px, 3.2vw, 18px); font-weight: 800; text-shadow: 0 2px 5px #000; }
+    .kanta-cutin-panel.revive .kanta-cutin-copy small { color: #a8e8ff; }
+    .kanta-cutin-panel.revive .kanta-cutin-copy strong { color: #d8f5ff; text-shadow: 0 3px 4px #000, 0 0 22px rgba(91,204,244,.75); }
+    .kanta-cutin-panel.revive .kanta-cutin-copy span { color: #d0e7f2; }
+    @keyframes kanta-cutin-in { 0% { opacity: 0; } 8%, 78% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes kanta-cutin-sweep { 0% { transform: skewY(-2deg) translateX(100%); } 70% { transform: skewY(-2deg) translateX(-2%); } 100% { transform: skewY(-2deg) translateX(0); } }
+    @keyframes kanta-cutin-character { 0% { opacity: 0; transform: translateX(-42px) scale(.85); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    .special-blackout { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; visibility: hidden; pointer-events: none; }
+    .special-blackout[hidden] { display: none; }
+    .special-blackout.show { visibility: visible; opacity: 1; pointer-events: auto; animation: special-blackout-fade .32s ease-in both; }
+    @keyframes special-blackout-fade { from { opacity: 0; } to { opacity: 1; } }
+    .special-effects { position: fixed; inset: 0; z-index: 36; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; }
+    .special-effects.show { opacity: 1; visibility: visible; }
+    .special-effects::before { content: ""; position: absolute; top: 50%; left: 50%; width: 7vmin; height: 7vmin; border: 2px solid var(--spark-color, #ffe27a); border-radius: 50%; box-shadow: 0 0 22px var(--spark-color, #ffe27a), inset 0 0 12px var(--spark-color, #ffe27a); transform: translate(-50%, -50%) scale(.1); opacity: 0; }
+    .special-effects.show::before { animation: special-firework-ring .8s ease-out both; }
+    .special-effects.rush { --spark-color: #ffdc72; }
+    .special-effects.upper-rush { --spark-color: #fff27a; }
+    .special-effects.upper-rush::after { content: ""; position: absolute; top: 50%; left: 50%; width: 13vmin; height: 13vmin; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 34px #fff, inset 0 0 22px #fff; transform: translate(-50%, -50%) scale(.1); opacity: 0; }
+    .special-effects.upper-rush.show::after { animation: special-firework-ring 1.15s .12s ease-out both; }
+    .special-effects.upper-rush.show .special-spark { animation-duration: 1.35s; }
+    .special-effects.revive { --spark-color: #8de7ff; }
+    .special-spark { position: absolute; top: 52%; left: 50%; width: 4px; height: clamp(36px, 9vh, 86px); border-radius: 100%; background: linear-gradient(to top, transparent, var(--spark-color, #ffe27a) 55%, #fff 100%); box-shadow: 0 0 8px var(--spark-color, #ffe27a); opacity: 0; transform-origin: center bottom; }
+    .special-effects.show .special-spark { animation: special-firework-spark .9s cubic-bezier(.15,.7,.25,1) var(--spark-delay, 0s) both; }
+    .special-effects.upper-rush .special-spark:nth-child(4n+1) { --spark-color: #ff70b8; }
+    .special-effects.upper-rush .special-spark:nth-child(4n+2) { --spark-color: #62ddff; }
+    .special-effects.upper-rush .special-spark:nth-child(4n+3) { --spark-color: #8cff9a; }
+    .special-effects.upper-rush .special-spark:nth-child(4n) { --spark-color: #ffe66b; }
+    .special-effects.revive .special-spark:nth-child(3n) { --spark-color: #c5f8ff; }
+    .app.special-shake { animation: special-screen-shake .42s ease-in-out 2; }
+    .app.special-shake.upper-rush-impact { animation: upper-rush-impact-shake .72s cubic-bezier(.25,.7,.25,1) 3; }
+    @keyframes special-screen-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+    @keyframes upper-rush-impact-shake { 0%, 100% { transform: translate(0,0) rotate(0); } 15%, 55%, 85% { transform: translate(-13px,3px) rotate(-.45deg); } 35%, 70% { transform: translate(13px,-3px) rotate(.45deg); } }/* iPhoneなどタッチ端末では上位RUSH突入時に画面全体を揺らさない */
+    @media (hover: none) and (pointer: coarse) {
+    .app.special-shake.upper-rush-impact {
+    animation: none !important;
+  }
+}
+    @keyframes special-firework-ring { 0% { transform: translate(-50%, -50%) scale(.1); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(7); opacity: 0; } }
+    @keyframes special-firework-spark { 0% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(0) scaleY(.15); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--spark-angle)) translateY(-20vh) scaleY(.25); } }
+    @media (max-width: 360px) {
+      #homeView.active { padding-right: 12px; padding-left: 12px; }
+      .home-record { padding: 11px 9px; }
+      #trainingView { padding: 7px; gap: 5px; }
+      .training-overview { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 5px; }
+      .current-stats { padding: 6px 7px; }
+      .roulette-machine { padding: 6px; }
+      .slot-list { gap: 3px; }
+      .stat-slot { padding: 5px 2px 3px; }
+    }
+    @media (max-height: 590px) {
+      #homeView.active { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+      .home-title { margin: 7px 0 5px; font-size: clamp(32px, 10vw, 54px); }
+      .home-record { padding: 8px; }
+      #startButton { padding: 10px 12px; }
+      #trainingView { grid-template-rows: auto minmax(90px, 1fr) minmax(115px, .72fr) auto; gap: 4px; padding: 6px; }
+      .training-character img { height: 100%; }
+      .roulette-machine { gap: 4px; padding: 6px; }
+      .stat-slot { gap: 3px; padding: 3px 2px; }
+      .training-controls { gap: 2px; }
+      .training-message { min-height: 11px; font-size: 8px; }
+      #spinButton { padding: 7px 10px; }
+      #battleView.active { grid-template-rows: auto minmax(120px, 1fr) 42px auto auto auto auto; gap: 3px; padding: 5px; }
+      #battleView .fighter-art { height: 78px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <button type="button" class="music-mute-button" id="musicMuteButton" aria-label="音声をミュート" aria-pressed="false" title="音声をミュート"><span aria-hidden="true">🔊</span></button>
+    <main class="layout">
+      <div class="main-column">
+        <section class="panel home-view active" id="homeView" aria-label="タイトル画面" aria-hidden="false">
+          <button type="button" class="history-button" id="historyButton">過去の冒険記録 <span id="historyCount">0</span></button>
+          <div class="home-brand">
+            <span class="home-kicker">育成 × 連戦 RPG</span>
+            <h1 class="home-title">かんた<span>クエスト</span></h1>
+            <p class="home-tagline">鍛えた力で、勝ち進め。</p>
+          </div>
+          <div class="home-records" aria-label="連勝記録">
+            <div class="home-record"><span>前回連勝数</span><strong id="homeLastStreak">0</strong><small>連勝</small></div>
+            <div class="home-record"><span>最高連勝記録</span><strong id="homeBestStreak">0</strong><small>連勝</small></div>
+          </div>
+          <div class="home-actions">
+            <button type="button" id="startButton">冒険をはじめる</button>
+            <button type="button" class="home-reset-button" id="homeResetButton">育成データと過去記録をリセット</button>
+          </div>
+          <div class="home-footer">
+            <button type="button" class="probability-button" id="probabilityButton">各確率を見る</button>
+            <small class="sound-credit">効果音：hitoshi by Senses Circuit</small>
+          </div>
+        </section>
+        <section class="panel training-view hidden" id="trainingView" aria-label="かんたの育成" aria-hidden="true">
+          <div class="training-head">
+            <span class="training-title" id="trainingTitle">かんたの育成</span>
+          </div>
+          <div class="training-overview">
+            <div class="training-character" id="trainingCharacter" aria-label="かんたの全身写真">
+              <img id="trainingKantaImage" src="assets/kanta-training-start.png" alt="かんた">
+              <span class="character-name">かんた</span>
+            </div>
+            <section class="current-stats" aria-label="現在のステータス">
+              <h2>現在のステータス</h2>
+              <div class="current-stat"><span>体力</span><strong id="current-hp">20</strong></div>
+              <div class="current-stat"><span>攻撃</span><strong id="current-attack">0</strong></div>
+              <div class="current-stat"><span>防御</span><strong id="current-defense">0</strong></div>
+              <div class="current-stat"><span>素早さ</span><strong id="current-speed">0</strong></div>
+              <div class="current-stat"><span>賢さ</span><strong id="current-wisdom">0</strong></div>
+            </section>
+          </div>
+          <section class="roulette-machine" id="rouletteMachine" aria-label="5項目独立ルーレット">
+            <div class="machine-top">
+              <span id="machineTitle">能力別ルーレット</span>
+              <span id="turnProgress" class="turn-progress" role="img" aria-label="通常育成残り10回">
+                <i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i><i class="turn-mark" aria-hidden="true"></i>
+              </span>
+              <span class="rush-badge" id="rushBadge">RUSH! ×3</span>
+            </div>
+            <div class="slot-list" id="slotList">
+              <div class="stat-slot" data-stat="hp"><span class="stat-slot-label"><span>体力</span></span><div class="slot-window"><strong class="slot-value">--</strong></div><span class="slot-range">0〜5</span><span class="slot-lamp" aria-hidden="true"></span></div>
+              <div class="stat-slot" data-stat="attack"><span class="stat-slot-label"><span>攻撃</span></span><div class="slot-window"><strong class="slot-value">--</strong></div><span class="slot-range">0〜5</span><span class="slot-lamp" aria-hidden="true"></span></div>
+              <div class="stat-slot" data-stat="defense"><span class="stat-slot-label"><span>防御</span></span><div class="slot-window"><strong class="slot-value">--</strong></div><span class="slot-range">0〜5</span><span class="slot-lamp" aria-hidden="true"></span></div>
+              <div class="stat-slot" data-stat="speed"><span class="stat-slot-label"><span>素早さ</span></span><div class="slot-window"><strong class="slot-value">--</strong></div><span class="slot-range">0〜5</span><span class="slot-lamp" aria-hidden="true"></span></div>
+              <div class="stat-slot" data-stat="wisdom"><span class="stat-slot-label"><span>賢さ</span></span><div class="slot-window"><strong class="slot-value">--</strong></div><span class="slot-range">0〜5</span><span class="slot-lamp" aria-hidden="true"></span></div>
+            </div>
+          </section>
+          <div class="training-controls">
+            <p class="training-message" id="trainingMessage" aria-live="polite">ボタンを押して1回転！</p>
+            <button class="primary-btn" id="spinButton">育成スロットを回す</button>
+          </div>
+        </section>
+
+        <section class="panel battle-ready-view" id="battleReadyView" aria-label="戦闘前ステータス確認" aria-hidden="true">
+          <div class="battle-ready-heading">
+            <span class="ready-kicker">BATTLE PREPARATION</span>
+            <h2>戦闘前ステータス</h2>
+            <p>育成結果を確認して、準備ができたらバトルを開始してください。</p>
+          </div>
+          <div class="battle-ready-stats" aria-label="戦闘開始時の能力">
+            <div class="ready-stat"><span>HP</span><strong id="readyHp">20</strong></div>
+            <div class="ready-stat"><span>攻撃力</span><strong id="readyAttack">0</strong></div>
+            <div class="ready-stat"><span>防御力</span><strong id="readyDefense">0</strong></div>
+            <div class="ready-stat"><span>素早さ</span><strong id="readySpeed">0</strong></div>
+            <div class="ready-stat"><span>賢さ</span><strong id="readyWisdom">0</strong></div>
+          </div>
+          <div class="battle-ready-enemy">
+            <span>最初の相手</span>
+            <strong id="readyEnemyName">スライム</strong>
+            <small id="readyEnemyStats">HP 40 ・攻撃 8</small>
+          </div>
+          <button type="button" class="battle-start-button" id="battleStartButton">⚔️ バトル開始</button>
+        </section>
+
+        <section class="panel battle-view" id="battleView" aria-label="自動連戦バトル">
+          <div class="section-heading">
+            <div class="battle-speed-control" id="battleSpeedControl" role="group" aria-label="戦闘進行速度">
+              <span class="battle-speed-label">速度</span>
+             <div class="battle-speed-options">
+                 <button type="button" class="battle-speed-option" data-battle-speed="1" aria-pressed="true">1×</button>
+                 <button type="button" class="battle-speed-option" data-battle-speed="2" aria-pressed="false">2×</button>
+                 <button type="button" class="battle-speed-option" data-battle-speed="5" aria-pressed="false">5×</button>
+                 <button type="button" class="battle-speed-option" data-battle-speed="10" aria-pressed="false">10×</button>
+            </div>
+              <span class="battle-speed-status" id="battleSpeedStatus" aria-live="polite">×1</span>
+            </div>
+            <div><h2>連戦バトル</h2><p>かんたのHPが尽きるまで、自動でモンスターと戦い続けるよ。</p></div>
+            <div class="training-count">🔥 今回 <span id="winCount">0</span> 連勝</div>
+          </div>
+          <div class="battle-arena" id="battleArena">
+            <div class="fighter">
+              <div class="fighter-art" id="playerSprite" aria-hidden="true">
+                <img id="battleKantaImage" src="assets/kanta-rush.png" alt="">
+              </div>
+              <strong>かんた</strong>
+              <div class="hp-track"><div class="hp-fill" id="playerHpBar" style="width:100%"></div></div>
+              <span class="hp-label" id="playerHpLabel">HP 20 / 20</span>
+            </div>
+            <div class="vs">VS</div>
+            <div class="fighter enemy">
+              <div class="fighter-art" id="enemySprite" aria-hidden="true"></div>
+              <strong id="battleEnemyName">スライム</strong>
+              <div class="hp-track"><div class="hp-fill" id="enemyHpBar" style="width:100%"></div></div>
+              <span class="hp-label" id="enemyHpLabel">HP -- / --</span>
+            </div>
+            <div class="battle-fx" id="battleFx" aria-hidden="true">HIT!</div>
+          </div>
+          <div class="battle-feed" id="battleFeed" aria-live="polite"><p>育成スロットを10回転すると、ここで連戦が始まるよ！</p></div>
+          <div class="battle-outcome" id="battleOutcome" aria-live="polite"></div>
+          <section class="run-result" id="runResult" hidden>
+            <h3 id="runResultTitle">今回の育成結果</h3>
+            <p id="runResultDetails"></p>
+            <div class="result-stat-grid" aria-label="今回の最終ステータス">
+              <div><span>HP</span><strong id="resultHp">0</strong></div>
+              <div><span>攻撃</span><strong id="resultAttack">0</strong></div>
+              <div><span>防御</span><strong id="resultDefense">0</strong></div>
+              <div><span>素早さ</span><strong id="resultSpeed">0</strong></div>
+              <div><span>賢さ</span><strong id="resultWisdom">0</strong></div>
+            </div>
+            <button type="button" class="battle-start-button" id="returnHomeButton">スタートに戻る</button>
+          </section>
+          <div style="margin-top:14px"><button class="battle-btn" id="battleButton"> ホームに戻る</button></div>
+          <p class="training-note">育成後にステータスを確認してバトル開始。かんたが倒れるまで連戦！</p>
+        </section>
+      </div>
+
+    </main>
+  </div>
+  <section class="history-overlay" id="historyView" aria-labelledby="historyTitle" aria-hidden="true" hidden>
+    <div class="history-panel" role="dialog" aria-modal="true">
+      <header class="history-header">
+        <div><small>ADVENTURE LOG</small><h2 id="historyTitle">過去の冒険記録</h2></div>
+        <button type="button" id="historyCloseButton" aria-label="記録を閉じる">×</button>
+      </header>
+      <p class="history-best">最高連勝：<strong id="historyBestStreak">0</strong>連勝</p>
+      <p class="history-empty" id="historyEmpty">まだ冒険記録がありません。</p>
+      <div class="history-list" id="historyList" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="history-overlay" id="probabilityView" aria-labelledby="probabilityTitle" aria-hidden="true" hidden>
+    <div class="history-panel probability-panel" role="dialog" aria-modal="true">
+      <header class="history-header">
+        <div><small>GAME PROBABILITIES</small><h2 id="probabilityTitle">各確率一覧</h2></div>
+        <button type="button" id="probabilityCloseButton" aria-label="確率一覧を閉じる">×</button>
+      </header>
+      <div class="probability-content">
+        <section class="probability-section">
+          <h3>育成ルーレット</h3>
+          <p>通常1〜5回転目：各能力値0〜5を均等抽選（各約16.7%）。</p>
+          <p>通常6〜10回転目：0〜5は30%、6〜10は30%、11〜15は20%、16〜19は15%、20は5%。範囲内の数値は均等です。</p>
+          <p>RUSH：15は50%、16〜19は合計37.5%（各9.375%）、20は12.5%。</p>
+          <p>上位RUSH：20・30・40・50を各25%で抽選。1回転の5能力は同じ値になります。</p>
+        </section>
+        <section class="probability-section">
+          <h3>保留変化</h3>
+          <table class="probability-table">
+            <thead><tr><th>マーク</th><th>出現率</th></tr></thead>
+            <tbody>
+             
+              <tr><td>緑</td><td>5%</td>
+              <tr><td>赤</td><td>3%</td>
+              <tr><td>金</td><td>2%</td>
+            </tbody>
+          </table>
+        </section>
+        <section class="probability-section">
+          <h3>覚醒（通常5回転目以降）</h3>
+          <ul>
+        
+            <li>1.2倍：7% 1.5倍：6% 1.8倍：5% 2倍：1% 2倍＋RUSH：1%</li>
+          </ul>
+        </section>
+        <section class="probability-section">
+          <h3>RUSH・上位RUSH</h3>
+          <p>通常RUSHは3回転。通常RUSHの各回転で10%の確率で上位RUSH（5回転）に昇格します。上位RUSH終了後は通常RUSHになります。</p>
+        </section>
+        <section class="probability-section">
+          <h3>戦闘・復活</h3>
+          <p>かんたの特殊攻撃率：賢さ×1%（上限38%）、発動時ダメージ1.8倍。敵の特殊攻撃率：敵の賢さ×1%（上限30%）、発動時ダメージ1.55倍。</p>
+          <p>攻撃ダメージは0.85〜1.15倍の範囲で変動します。</p>
+          <p>賢さ150以上で復活抽選。成功率は賢さ×0.2%（上限50%）。賢さ250以上なら、復活成功後に追加抽選を再び行います。復活時HPは賢さ×0.5%分（上限100%）。</p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <div class="boss-announcement" id="bossAnnouncement" aria-live="assertive" aria-hidden="true"></div>
+  <div class="streak-announcement" id="streakAnnouncement" aria-live="assertive" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="rush-overlay" id="rushOverlay" aria-hidden="true">
+    <div class="rush-award">
+      <small>SPECIAL BONUS</small>
+      <strong>ラッシュ獲得</strong>
+      <span>3回転ボーナス！</span>
+    </div>
+  </div>
+  <div class="awakening-overlay" id="awakeningOverlay" aria-hidden="true">
+    <div class="awakening-award">
+      <small>ALL STATS UP</small>
+      <strong>覚醒</strong>
+      <span id="awakeningMultiplier">全ステータス 2倍</span>
+    </div>
+  </div>
+  <div class="kanta-cutin-overlay" id="upperRushCutin" aria-hidden="true">
+    <div class="kanta-cutin-panel upper-rush">
+      <img class="kanta-cutin-image" src="assets/kanta-rush.png" alt="">
+      <div class="kanta-cutin-copy">
+        <small>UPPER RUSH</small>
+        <strong>「上位RUSH！」</strong>
+        <span>全能力ボーナス 5回転！</span>
+      </div>
+    </div>
+  </div>
+  <div class="revive-overlay" id="reviveOverlay" aria-hidden="true">
+    <div class="kanta-cutin-panel revive">
+      <img class="kanta-cutin-image" src="assets/kanta-rush.png" alt="">
+      <div class="kanta-cutin-copy">
+        <small>REVIVAL</small>
+        <strong>「まだ...終われない！」</strong>
+        <span id="reviveHpText">復活！</span>
+      </div>
+    </div>
+  </div>
+  <div class="special-effects" id="specialEffects" aria-hidden="true"></div>
+  <div class="special-blackout" id="specialBlackout" aria-hidden="true" hidden></div>
+ <audio id="preAlertAudio" preload="auto" src="pre-alert.mp3"></audio>
+<audio id="preAlert2Audio" preload="auto" src="pre-alert2.mp3"></audio>
+<audio id="reviveAudio" preload="auto" src="there-is-such.mp3"></audio>
+<audio id="rushAudio" preload="auto" src="revive.mp3"></audio>   
+<source src="pre-alert.mp3" type="audio/mpeg">
+</audio>
+  <audio id="awakeningAudio" preload="auto" src="assets/awakening.mp3"></audio>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "kantaQuestSave_v1";
+      const HISTORY_KEY = "kantaQuestHistory_v1";
+      const statSlots = [
+        { key: "hp", name: "体力" },
+        { key: "attack", name: "攻撃" },
+        { key: "defense", name: "防御" },
+        { key: "speed", name: "素早さ" },
+        { key: "wisdom", name: "賢さ" }
+      ];
+      const awakeningOutcomes = [
+        { probability: 80, hit: false, multiplier: null, rush: false },
+        { probability: 7, hit: true, multiplier: 1.2, rush: false },
+        { probability: 6, hit: true, multiplier: 1.5, rush: false },
+        { probability: 5, hit: true, multiplier: 1.8, rush: false },
+        { probability: 1, hit: true, multiplier: 2, rush: false },
+        { probability: 1, hit: true, multiplier: 2, rush: true }
+      ];
+      const turnMarkOutcomes = [
+        { type: "white", probability: 90 },
+        { type: "green", probability: 5 },
+        { type: "red", probability: 3 },
+        { type: "gold", probability: 2 }
+      ];
+      const turnMarkLabels = { white: "白", green: "緑", red: "赤", gold: "金" };
+      const monsters = [
+        { name: "スライム", emoji: "💧", description: "ぷるぷるの初級モンスター" },
+        { name: "ゴブリン", emoji: "👺", description: "ちょっと手ごわい中級モンスター" },
+        { name: "ドラゴン", emoji: "🐉", description: "炎をまとった上級モンスター" }
+      ];
+      const enemyBaseStats = { hp: 40, attack: 8, defense: 2, speed: 5, wisdom: 2 };
+      const initialState = {
+        wins: 0, normalSpins: 0, rushSpinsRemaining: 0, trainingActive: false,
+        turnMarkTypes: Array(10).fill("white"),
+        lastStreak: 0, bestStreak: 0, runCompleted: false,
+        stats: { hp: 20, attack: 0, defense: 0, speed: 0, wisdom: 0 }
+      };
+      let state = loadState();
+      let runHistory = [];
+      let upperRushSpinsRemaining = 0;
+      let spinning = false;
+      let battling = false;
+      let selectedBattleSpeed = 1;
+      let activeBattleSpeedUpdater = null;
+      let battleRunWins = 0;
+      let toastTimer;
+      let streakAnnouncementTimer = null;
+      let awakeningCleanupTimer = null;
+      let specialEffectTimer = null;
+      let specialTransitionActive = false;
+      const specialTransitionQueue = [];
+      let audioContext = null;
+      let audioGainNode = null;
+      let bgmGainNode = null;
+      let preAlertAudioSourceNode = null;
+      let preAlertGainNode = null;
+      let audioMuted = false;
+      let screenMusicTimer = null;
+      let screenMusicTrack = null;
+      let battleMusicTimer = null;
+      let battleMusicBeat = 0;
+
+      const $ = function (id) { return document.getElementById(id); };
+      runHistory = loadHistory();
+      const enemyForStage = function (wins) {
+        const fightNumber = wins + 1;
+        const bossType = fightNumber % 10 === 0 ? "boss" : fightNumber % 5 === 0 ? "midboss" : null;
+        const base = bossType === "boss" ? monsters[2] : bossType === "midboss" ? monsters[1] : monsters[0];
+        const scale = 1 + wins * 0.25 + (bossType ? 0.15 : 0);
+        return {
+          name: base.name, emoji: base.emoji, description: base.description,
+          hp: Math.ceil(enemyBaseStats.hp * scale), attack: Math.ceil(enemyBaseStats.attack * scale),
+          defense: Math.ceil(enemyBaseStats.defense * scale), speed: Math.ceil(enemyBaseStats.speed * scale),
+          wisdom: Math.ceil(enemyBaseStats.wisdom * scale), bossType: bossType, fightNumber: fightNumber
+        };
+      };
+      const enemyDisplayName = function (enemy) {
+        if (enemy.bossType === "boss") return "ボス： " + enemy.name;
+        if (enemy.bossType === "midboss") return "中ボス： " + enemy.name;
+        return enemy.name;
+      };
+
+      function monsterSprite(enemy) {
+        if (enemy.name === "ゴブリン") {
+          return '<svg viewBox="0 0 150 140"><ellipse cx="76" cy="130" rx="43" ry="7" fill="#627c50" opacity=".25"/><path d="M37 68 13 52l9 43 23-8M113 68l24-16-9 43-23-8" fill="#75a56d" stroke="#527c50" stroke-width="5"/><path d="M47 87 36 126h22l14-25 15 25h23L98 84z" fill="#719a59"/><path d="M47 54c0-25 12-38 30-38s30 13 30 38v25c0 20-12 34-30 34S47 99 47 79z" fill="#91bd72" stroke="#527c50" stroke-width="4"/><path d="m49 39-12-22 25 10M107 39l12-22-25 10" fill="#91bd72" stroke="#527c50" stroke-width="4" stroke-linejoin="round"/><path d="M56 64h12M84 64h12" stroke="#344332" stroke-width="6" stroke-linecap="round"/><path d="M65 83q12 10 24 0" fill="none" stroke="#3d5137" stroke-width="4" stroke-linecap="round"/><path d="m122 57 17-28M131 33l9 4" stroke="#795534" stroke-width="5" stroke-linecap="round"/><path d="m140 27 7 11-12 1z" fill="#d3d5ca"/></svg>';
+        }
+        if (enemy.name === "ドラゴン") {
+          return '<svg viewBox="0 0 160 140"><ellipse cx="80" cy="130" rx="49" ry="7" fill="#627c50" opacity=".25"/><path d="M61 61 19 24l9 54 35 17M98 61l43-37-11 60-33 12" fill="#c56b55" stroke="#914c43" stroke-width="5" stroke-linejoin="round"/><path d="m49 91-22 23 32-4M108 91l24 23-33-4" fill="none" stroke="#914c43" stroke-width="8" stroke-linecap="round"/><path d="M44 76c0-24 15-42 38-42s39 18 39 42c0 25-18 40-39 40S44 101 44 76z" fill="#e58a62" stroke="#914c43" stroke-width="5"/><path d="m55 45-4-25 22 17M101 41l11-22 9 28" fill="#e58a62" stroke="#914c43" stroke-width="5" stroke-linejoin="round"/><path d="M58 67h12M91 67h12" stroke="#49372f" stroke-width="6" stroke-linecap="round"/><circle cx="64" cy="67" r="2" fill="#fff"/><circle cx="97" cy="67" r="2" fill="#fff"/><path d="M70 87q13 12 26 0" fill="none" stroke="#7f3f39" stroke-width="4" stroke-linecap="round"/><path d="m78 87 5 7 5-7" fill="#fff4dd"/></svg>';
+        }
+        return '<svg viewBox="0 0 150 140"><ellipse cx="75" cy="129" rx="43" ry="7" fill="#627c50" opacity=".25"/><path d="M33 95c-12-13-7-35 8-47 10-9 24-13 34-13 12 0 27 4 38 14 15 14 17 34 3 48-13 13-27 19-44 19s-29-7-39-21z" fill="#83c9bb" stroke="#4c998e" stroke-width="5"/><ellipse cx="75" cy="95" rx="32" ry="21" fill="#b9ece0" opacity=".7"/><path d="M54 77q8-10 16 0M81 77q8-10 16 0" fill="none" stroke="#376c69" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="82" r="2.5" fill="#fff"/><circle cx="89" cy="82" r="2.5" fill="#fff"/><path d="M69 96q7 6 14 0" fill="none" stroke="#54877e" stroke-width="3" stroke-linecap="round"/><path d="M42 54q-10-13 3-21M105 51q13-12 2-23" fill="none" stroke="#83c9bb" stroke-width="7" stroke-linecap="round"/></svg>';
+      }
+
+      function loadState() {
+        const defaults = JSON.parse(JSON.stringify(initialState));
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return defaults;
+          const parsed = JSON.parse(saved);
+          if (!parsed || typeof parsed !== "object" || !parsed.stats ||
+              !["hp", "attack", "defense", "speed", "wisdom"].every(function (key) {
+                return Number.isFinite(parsed.stats[key]) && parsed.stats[key] >= (key === "hp" ? 1 : 0);
+              }) ||
+              !Number.isFinite(parsed.wins) || parsed.wins < 0) {
+            throw new Error("セーブデータの形式が正しくありません。");
+          }
+          const untouchedOldDefaults =
+            parsed.stats.hp === 100 && parsed.stats.attack === 10 && parsed.stats.defense === 5 &&
+            parsed.stats.speed === 8 && parsed.stats.wisdom === 6 && parsed.wins === 0 &&
+            (!parsed.normalSpins || parsed.normalSpins === 0) &&
+            (!parsed.rushSpinsRemaining || parsed.rushSpinsRemaining === 0) &&
+            parsed.trainingActive !== true && (!parsed.lastStreak || parsed.lastStreak === 0) &&
+            (!parsed.bestStreak || parsed.bestStreak === 0) && parsed.runCompleted !== true;
+          if (untouchedOldDefaults) return defaults;
+          return {
+            wins: Math.floor(parsed.wins),
+            normalSpins: Number.isFinite(parsed.normalSpins) && parsed.normalSpins >= 0
+              ? Math.min(10, Math.floor(parsed.normalSpins)) : 0,
+            rushSpinsRemaining: 0,
+            trainingActive: parsed.trainingActive === true,
+            lastStreak: Number.isFinite(parsed.lastStreak) && parsed.lastStreak >= 0
+              ? Math.floor(parsed.lastStreak) : 0,
+            bestStreak: Number.isFinite(parsed.bestStreak) && parsed.bestStreak >= 0
+              ? Math.floor(parsed.bestStreak) : 0,
+            runCompleted: parsed.runCompleted === true,
+            turnMarkTypes: Array.isArray(parsed.turnMarkTypes) && parsed.turnMarkTypes.length === 10 &&
+              parsed.turnMarkTypes.every(function (type) { return Object.prototype.hasOwnProperty.call(turnMarkLabels, type); })
+              ? parsed.turnMarkTypes.slice()
+              : Array.from({ length: 10 }, function () { return rollTurnMarkType(); }),
+            stats: {
+              hp: Math.floor(parsed.stats.hp), attack: Math.floor(parsed.stats.attack),
+              defense: Math.floor(parsed.stats.defense), speed: Math.floor(parsed.stats.speed),
+              wisdom: Math.floor(parsed.stats.wisdom)
+            }
+          };
+        } catch (error) {
+          console.error("セーブデータを読み込めませんでした:", error);
+          window.setTimeout(function () { showToast("セーブデータを読み込めませんでした。新しい冒険を始めます。"); }, 0);
+          return defaults;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error("セーブデータを保存できませんでした:", error);
+          showToast("保存できませんでした。ブラウザの設定を確認してください。");
+        }
+      }
+
+      function loadHistory() {
+        try {
+          const saved = localStorage.getItem(HISTORY_KEY);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) || !parsed.every(function (record) {
+            return record && typeof record.date === "string" &&
+              Number.isFinite(record.streak) && record.streak >= 0 &&
+              Number.isFinite(record.bestStreak) && record.bestStreak >= 0 &&
+              record.stats && ["hp", "attack", "defense", "speed", "wisdom"].every(function (key) {
+                return Number.isFinite(record.stats[key]) && record.stats[key] >= 0;
+              });
+          })) {
+            throw new Error("冒険記録の形式が正しくありません。");
+          }
+          return parsed;
+        } catch (error) {
+          console.error("冒険記録を読み込めませんでした:", error);
+          window.setTimeout(function () { showToast("過去の冒険記録を読み込めませんでした。"); }, 0);
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(runHistory));
+        } catch (error) {
+          console.error("冒険記録を保存できませんでした:", error);
+          showToast("冒険記録を保存できませんでした。ブラウザの設定を確認してください。");
+        }
+      }
+
+      function renderHistory() {
+        const historyList = $("historyList");
+        historyList.replaceChildren();
+        $("historyCount").textContent = runHistory.length;
+        $("historyBestStreak").textContent = getBestStreak();
+        $("historyEmpty").hidden = runHistory.length > 0;
+        runHistory.forEach(function (record, index) {
+          const entry = document.createElement("article");
+          entry.className = "history-entry";
+          const header = document.createElement("header");
+          const title = document.createElement("strong");
+          title.textContent = "第" + (runHistory.length - index) + "回の冒険・" + record.streak + "連勝";
+          const date = document.createElement("time");
+          date.dateTime = record.date;
+          date.textContent = new Date(record.date).toLocaleString("ja-JP");
+          header.append(title, date);
+          const best = document.createElement("p");
+          best.textContent = "当時の最高連勝記録：" + record.bestStreak + "連勝";
+          const stats = document.createElement("div");
+          stats.className = "history-entry-stats";
+          statSlots.forEach(function (stat) {
+            const value = document.createElement("div");
+            const label = document.createElement("span");
+            const amount = document.createElement("strong");
+            label.textContent = stat.name;
+            amount.textContent = record.stats[stat.key];
+            value.append(label, amount);
+            stats.appendChild(value);
+          });
+          entry.append(header, best, stats);
+          historyList.appendChild(entry);
+        });
+      }
+
+      function getBestStreak() {
+        return runHistory.reduce(function (best, record) {
+          return Math.max(best, record.bestStreak, record.streak);
+        }, state.bestStreak);
+      }
+
+      function openHistory() {
+        renderHistory();
+        $("historyView").hidden = false;
+        $("historyView").setAttribute("aria-hidden", "false");
+        $("historyCloseButton").focus();
+      }
+
+      function closeHistory() {
+        $("historyView").hidden = true;
+        $("historyView").setAttribute("aria-hidden", "true");
+        $("historyButton").focus();
+      }
+
+      function openProbability() {
+        $("probabilityView").hidden = false;
+        $("probabilityView").setAttribute("aria-hidden", "false");
+        $("probabilityCloseButton").focus();
+      }
+
+      function closeProbability() {
+        $("probabilityView").hidden = true;
+        $("probabilityView").setAttribute("aria-hidden", "true");
+        $("probabilityButton").focus();
+      }
+
+      function render() {
+        $("homeLastStreak").textContent = state.lastStreak;
+        $("homeBestStreak").textContent = getBestStreak();
+        $("historyCount").textContent = runHistory.length;
+        $("winCount").textContent = battling ? battleRunWins : state.lastStreak;
+        $("runResult").hidden = battling || !state.runCompleted;
+        if (!battling && state.runCompleted) {
+          $("runResultTitle").textContent = state.lastStreak + "連勝！";
+          $("runResultDetails").textContent = "最高連勝記録：" + getBestStreak() + "連勝";
+          statSlots.forEach(function (stat) {
+            $("result" + stat.key.charAt(0).toUpperCase() + stat.key.slice(1)).textContent = state.stats[stat.key];
+          });
+        }
+        Object.keys(state.stats).forEach(function (key) {
+          $("current-" + key).textContent = state.stats[key];
+        });
+        const upperRushMode = upperRushSpinsRemaining > 0;
+        const rushMode = state.rushSpinsRemaining > 0 || upperRushMode;
+        document.body.classList.toggle("rush-mode", rushMode);
+        document.body.classList.toggle("upper-rush-mode", upperRushMode);
+        const trainingImage = rushMode
+          ? "assets/kanta-rush.png"
+          : state.normalSpins >= 4
+            ? "assets/kanta-training-later.png"
+            : "assets/kanta-training-start.png";
+        if ($("trainingKantaImage").getAttribute("src") !== trainingImage) {
+          $("trainingKantaImage").setAttribute("src", trainingImage);
+        }
+        $("trainingView").classList.toggle("rush-mode", rushMode);
+        $("trainingTitle").textContent = upperRushMode ? "上位RUSH" : rushMode ? "RUSH" : "かんたの育成";
+        $("machineTitle").textContent = upperRushMode ? "全能力ボーナス抽選" : rushMode ? "RUSH BONUS" : "能力別ルーレット";
+        const remainingNormalSpins = Math.max(0, 10 - state.normalSpins);
+        const turnProgress = $("turnProgress");
+        turnProgress.classList.toggle("hidden", rushMode);
+        turnProgress.setAttribute("aria-label", "通常育成 残り" + remainingNormalSpins + "回");
+        turnProgress.querySelectorAll(".turn-mark").forEach(function (mark, index) {
+          const type = Object.prototype.hasOwnProperty.call(turnMarkLabels, state.turnMarkTypes[index])
+            ? state.turnMarkTypes[index] : "white";
+          mark.className = "turn-mark mark-" + type + (index < state.normalSpins ? " used" : "");
+          mark.title = (index + 1) + "回目：" + turnMarkLabels[type];
+        });
+        $("rushBadge").textContent = upperRushMode
+          ? "上位RUSH ×" + upperRushSpinsRemaining
+          : rushMode ? "RUSH ×" + state.rushSpinsRemaining : "RUSH! ×3";
+        $("rushBadge").classList.toggle("show", rushMode);
+        const nextMinimum = rushMode ? 15 : 0;
+        const nextMaximum = state.rushSpinsRemaining > 0 ? 20 : state.normalSpins < 5 ? 5 : 20;
+        document.querySelectorAll(".stat-slot").forEach(function (slot) {
+          slot.querySelector(".slot-range").textContent = upperRushMode
+            ? "+20 / +30 / +40 / +50"
+            : nextMinimum + "〜" + nextMaximum;
+        });
+        const enemy = enemyForStage(battling ? battleRunWins : 0);
+        if (!battling && !$("battleOutcome").textContent) {
+          $("battleEnemyName").textContent = enemyDisplayName(enemy);
+          $("enemySprite").innerHTML = monsterSprite(enemy);
+        }
+        $("spinButton").disabled = spinning || battling || specialTransitionActive;
+        $("spinButton").textContent = spinning
+          ? "5つのスロット回転中..."
+          : battling
+            ? "連戦バトル中..."
+            : upperRushMode
+              ? "🔥 上位RUSH"
+              : rushMode
+                ? "🔥 RUSH"
+                : state.trainingActive ? " 次の1回転" : "育成スロットを回す";
+        $("battleButton").disabled = spinning || battling;
+        $("battleButton").hidden = state.runCompleted;
+        $("battleButton").textContent = battling ? "連戦バトル中..." : "ホームに戻る";
+      }
+
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2800);
+      }
+
+      function hideStreakAnnouncement() {
+        window.clearTimeout(streakAnnouncementTimer);
+        streakAnnouncementTimer = null;
+        $("streakAnnouncement").classList.remove("show");
+        $("streakAnnouncement").setAttribute("aria-hidden", "true");
+      }
+
+      function showStreakAnnouncement(wins) {
+        const announcement = $("streakAnnouncement");
+        window.clearTimeout(streakAnnouncementTimer);
+        announcement.textContent = wins + "連勝！";
+        announcement.setAttribute("aria-hidden", "false");
+        announcement.classList.remove("show");
+        void announcement.offsetWidth;
+        announcement.classList.add("show");
+        streakAnnouncementTimer = window.setTimeout(hideStreakAnnouncement, 2100);
+      }
+
+      function selectTab(name) {
+        const isTraining = name === "training";
+        const isReady = name === "ready";
+        const isBattle = name === "battle";
+        if ((spinning && !isTraining) || (battling && !isBattle) || (state.runCompleted && isTraining)) return;
+        $("trainingView").classList.toggle("hidden", !isTraining);
+        $("battleReadyView").classList.toggle("active", isReady);
+        $("battleView").classList.toggle("active", isBattle);
+        $("trainingView").setAttribute("aria-hidden", String(!isTraining));
+        $("battleReadyView").setAttribute("aria-hidden", String(!isReady));
+        $("battleView").setAttribute("aria-hidden", String(!isBattle));
+        if (isBattle) {
+          const enemy = enemyForStage(battling ? battleRunWins : 0);
+          $("enemySprite").innerHTML = monsterSprite(enemy);
+          $("battleEnemyName").textContent = enemyDisplayName(enemy);
+          if (!battling) {
+            $("playerHpBar").style.width = "100%";
+            $("playerHpLabel").textContent = "HP " + state.stats.hp + " / " + state.stats.hp;
+            $("enemyHpBar").style.width = "100%";
+            $("enemyHpLabel").textContent = "HP " + enemy.hp + " / " + enemy.hp;
+          }
+        }
+      }
+
+      function prepareAudio() {
+        if (audioContext) {
+          if (audioContext.state === "suspended") {
+            return audioContext.resume().catch(function (error) {
+              console.error("効果音を再開できませんでした:", error);
+              showToast("効果音を再開できませんでした。ブラウザの音声設定を確認してください。");
+            });
+          }
+          return Promise.resolve();
+        }
+        if (!window.AudioContext) {
+          showToast("このブラウザでは効果音を再生できません。");
+          return Promise.resolve();
+        }
+        try {
+          audioContext = new window.AudioContext();
+          if (audioContext.state === "suspended") {
+            return audioContext.resume().catch(function (error) {
+              console.error("効果音を開始できませんでした:", error);
+              showToast("効果音を開始できませんでした。ブラウザの音声設定を確認してください。");
+            });
+          }
+          return Promise.resolve();
+        } catch (error) {
+          console.error("効果音を準備できませんでした:", error);
+          showToast("効果音を準備できませんでした。");
+          return Promise.resolve();
+        }
+      }
+
+      function ensureAudioGainNode() {
+        if (!audioGainNode) {
+          audioGainNode = audioContext.createGain();
+          audioGainNode.gain.value = audioMuted ? 0 : 1;
+          audioGainNode.connect(audioContext.destination);
+        }
+        return audioGainNode;
+      }
+
+      function ensureBgmGainNode() {
+        if (!bgmGainNode) {
+          bgmGainNode = audioContext.createGain();
+          bgmGainNode.gain.value = 1;
+          bgmGainNode.connect(ensureAudioGainNode());
+        }
+        return bgmGainNode;
+      }
+
+      function playToneOnNode(frequency, start, duration, volume, type, destination) {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        envelope.gain.setValueAtTime(.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(volume, start + .02);
+        envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(envelope);
+        envelope.connect(destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + .01);
+      }
+
+      function playBattleTone(frequency, start, duration, volume, type) {
+        playToneOnNode(frequency, start, duration, volume, type, ensureAudioGainNode());
+      }
+
+      function playBgmTone(frequency, start, duration, volume, type) {
+        playToneOnNode(frequency, start, duration, volume, type, ensureBgmGainNode());
+      }
+
+      function setAudioMuted(muted) {
+        audioMuted = muted;
+        const button = $("musicMuteButton");
+        button.setAttribute("aria-pressed", String(audioMuted));
+        button.setAttribute("aria-label", audioMuted ? "ミュートを解除" : "音声をミュート");
+        button.title = audioMuted ? "ミュートを解除" : "音声をミュート";
+        button.querySelector("span").textContent = audioMuted ? "🔇" : "🔊";
+        if (audioContext) {
+          const gain = ensureAudioGainNode().gain;
+          gain.cancelScheduledValues(audioContext.currentTime);
+          gain.setTargetAtTime(audioMuted ? 0 : 1, audioContext.currentTime, .02);
+        }
+      }
+
+      function stopScreenMusic() {
+        if (screenMusicTimer !== null) {
+          window.clearInterval(screenMusicTimer);
+          screenMusicTimer = null;
+        }
+        screenMusicTrack = null;
+      }
+
+      function startScreenMusic(track) {
+        if (!audioContext || audioContext.state !== "running") return;
+        if (screenMusicTrack === track && screenMusicTimer !== null) return;
+        stopScreenMusic();
+        screenMusicTrack = track;
+        const tracks = {
+          home: {
+            melody: [392, 494, 587, 494, 440, 523, 659, 523, 392, 494, 587, 659, 784, 659, 587, 494],
+            bass: [196, 174.61, 146.83, 164.81],
+            interval: 460, duration: .38, volume: .11, bassVolume: .13, type: "sine"
+          },
+          training: {
+            melody: [523, 659, 784, 659, 587, 784, 880, 784, 659, 784, 988, 880, 784, 659, 587, 659],
+            bass: [130.81, 146.83, 164.81, 146.83],
+            interval: 300, duration: .23, volume: .11, bassVolume: .13, type: "triangle"
+          },
+          rush: {
+            melody: [659, 784, 988, 784, 698, 880, 1047, 880, 784, 988, 1175, 988, 880, 1047, 1318, 1175],
+            bass: [164.81, 196, 146.83, 174.61],
+            interval: 230, duration: .19, volume: .12, bassVolume: .145, type: "triangle"
+          },
+          upperRush: {
+            melody: [784, 988, 1175, 1568, 1318, 1175, 988, 1175, 880, 1175, 1568, 1760, 1568, 1318, 1175, 988],
+            bass: [130.81, 164.81, 196, 220],
+            interval: 180, duration: .16, volume: .135, bassVolume: .16, type: "triangle"
+          }
+        }[track];
+        let beat = 0;
+        const playStep = function () {
+          if (screenMusicTrack !== track || !audioContext || audioContext.state !== "running") {
+            stopScreenMusic();
+            return;
+          }
+          const index = beat % tracks.melody.length;
+          const start = audioContext.currentTime + .015;
+          playBgmTone(tracks.melody[index], start, tracks.duration, tracks.volume, tracks.type);
+          if (index % 4 === 0) {
+            playBgmTone(tracks.bass[Math.floor(index / 4)], start, tracks.duration + .08, tracks.bassVolume, "sine");
+          }
+          beat += 1;
+        };
+        playStep();
+        screenMusicTimer = window.setInterval(playStep, tracks.interval);
+      }
+
+      function requestScreenMusic(track) {
+        if (screenMusicTrack !== track) stopScreenMusic();
+        screenMusicTrack = track;
+        return prepareAudio().then(function () {
+          if (screenMusicTrack === track) startScreenMusic(track);
+        }).catch(function (error) {
+          console.error("BGMを再生できませんでした:", error);
+          showToast("BGMを再生できませんでした。");
+        });
+      }
+
+      function syncTrainingMusic() {
+        const track = upperRushSpinsRemaining > 0
+          ? "upperRush"
+          : state.rushSpinsRemaining > 0 ? "rush" : "training";
+        requestScreenMusic(track);
+      }
+
+      function stopBattleMusic() {
+        if (battleMusicTimer !== null) {
+          window.clearInterval(battleMusicTimer);
+          battleMusicTimer = null;
+        }
+      }
+
+      function playBattleStartSound() {
+        if (!audioContext || audioContext.state !== "running") return;
+        const start = audioContext.currentTime + .02;
+        [523, 659, 784, 1047].forEach(function (frequency, index) {
+          playBattleTone(frequency, start + index * .09, .2, .025, "triangle");
+        });
+      }
+
+      function playBossArrivalSound(bossType) {
+        if (!audioContext || audioContext.state !== "running") return;
+        const finalBoss = bossType === "boss";
+        const frequencies = finalBoss ? [196, 294, 392, 587, 784] : [294, 392, 523, 659];
+        const start = audioContext.currentTime + .02;
+        frequencies.forEach(function (frequency, index) {
+          playBattleTone(frequency, start + index * .11, .3, finalBoss ? .055 : .04, "triangle");
+        });
+      }
+
+      function startBattleMusic() {
+        if (!audioContext || audioContext.state !== "running") return;
+        stopBattleMusic();
+        battleMusicBeat = 0;
+        const melody = [392, 494, 587, 784, 659, 587, 494, 587, 440, 587, 659, 880, 784, 659, 587, 494];
+        const bass = [196, 164.81, 174.61, 146.83];
+        const playStep = function () {
+          if (!battling || !audioContext || audioContext.state !== "running") {
+            stopBattleMusic();
+            return;
+          }
+          const beat = battleMusicBeat % melody.length;
+          const start = audioContext.currentTime + .015;
+          playBgmTone(melody[beat], start, .22, .075, "triangle");
+          if (beat % 4 === 0) {
+            playBgmTone(bass[Math.floor(beat / 4)], start, .34, .09, "sine");
+          }
+          battleMusicBeat += 1;
+        };
+        playStep();
+        battleMusicTimer = window.setInterval(playStep, 320);
+      }
+
+      function playBattleAttackSound(actor, special, fastBattle) {
+        if (!audioContext || audioContext.state !== "running") return;
+        const start = audioContext.currentTime + .005;
+        const duration = fastBattle ? .032 : .16;
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        oscillator.type = special ? "sawtooth" : actor === "player" ? "triangle" : "square";
+        oscillator.frequency.setValueAtTime(actor === "player" ? 220 : 165, start);
+        oscillator.frequency.exponentialRampToValueAtTime(actor === "player" ? 85 : 70, start + duration);
+        envelope.gain.setValueAtTime(.0001, start);
+        envelope.gain.exponentialRampToValueAtTime(special ? .06 : .04, start + .008);
+        envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(envelope);
+        envelope.connect(ensureAudioGainNode());
+        oscillator.start(start);
+        oscillator.stop(start + duration + .01);
+        if (special) {
+          playBattleTone(784, start, fastBattle ? .022 : .11, .018, "sine");
+        }
+      }
+
+      function playScoreSound(score, maximum) {
+        if (!audioContext || audioContext.state !== "running") return;
+        const ratio = score / maximum;
+        const count = maximum === 5
+          ? 1 + Math.floor(ratio * 2)
+          : 2 + Math.floor(ratio * 5);
+        const notes = [392, 494, 587, 659, 784, 988, 1175];
+        const start = audioContext.currentTime + .02;
+        const volume = .035 + ratio * .045;
+        for (let i = 0; i < count; i += 1) {
+          const oscillator = audioContext.createOscillator();
+          const envelope = audioContext.createGain();
+          const noteStart = start + i * (maximum === 5 ? .055 : .045);
+          const duration = maximum === 5 ? .11 : .18;
+          oscillator.type = score === 0 ? "triangle" : i % 3 === 2 ? "sine" : "square";
+          oscillator.frequency.setValueAtTime(score === 0 ? 180 : notes[i % notes.length], noteStart);
+          envelope.gain.setValueAtTime(.0001, noteStart);
+          envelope.gain.exponentialRampToValueAtTime(volume / (1 + i * .12), noteStart + .012);
+          envelope.gain.exponentialRampToValueAtTime(.0001, noteStart + duration);
+          oscillator.connect(envelope);
+          envelope.connect(ensureAudioGainNode());
+          oscillator.start(noteStart);
+          oscillator.stop(noteStart + duration + .02);
+        }
+      }
+
+      const rollTiers = [
+        { min: 0, max: 5, probability: 30, className: "tier-white" },
+        { min: 6, max: 10, probability: 30, className: "tier-green" },
+        { min: 11, max: 15, probability: 20, className: "tier-red" },
+        { min: 16, max: 19, probability: 15, className: "tier-gold" },
+        { min: 20, max: 20, probability: 5, className: "tier-rainbow" }
+      ];
+
+      function showRollValue(element, value) {
+        element.textContent = String(value);
+        rollTiers.forEach(function (tier) {
+          element.classList.toggle(tier.className, value >= tier.min && value <= tier.max);
+        });
+        element.classList.toggle("tier-rainbow", value >= 20);
+        element.classList.toggle("tier-rainbow-30", value === 30);
+        element.classList.toggle("tier-rainbow-40", value === 40);
+        element.classList.toggle("tier-rainbow-50", value === 50);
+      }
+
+      function rollValue(minimum, maximum) {
+        const availableTiers = rollTiers.map(function (tier) {
+          return {
+            min: Math.max(minimum, tier.min),
+            max: Math.min(maximum, tier.max),
+            probability: tier.probability
+          };
+        }).filter(function (tier) { return tier.min <= tier.max; });
+        const totalProbability = availableTiers.reduce(function (total, tier) {
+          return total + tier.probability;
+        }, 0);
+        let selection = Math.random() * totalProbability;
+        const selectedTier = availableTiers.find(function (tier) {
+          selection -= tier.probability;
+          return selection < 0;
+        }) || availableTiers[availableTiers.length - 1];
+        return selectedTier.min + Math.floor(Math.random() * (selectedTier.max - selectedTier.min + 1));
+      }
+
+      function rollAwakeningOutcome() {
+        const totalProbability = awakeningOutcomes.reduce(function (total, outcome) {
+          return total + outcome.probability;
+        }, 0);
+        let selection = Math.random() * totalProbability;
+        return awakeningOutcomes.find(function (outcome) {
+          selection -= outcome.probability;
+          return selection < 0;
+        }) || awakeningOutcomes[awakeningOutcomes.length - 1];
+      }
+
+      function rollTurnMarkType() {
+        let selection = Math.random() * 100;
+        const selectedOutcome = turnMarkOutcomes.find(function (outcome) {
+          selection -= outcome.probability;
+          return selection < 0;
+        });
+        return (selectedOutcome || turnMarkOutcomes[0]).type;
+      }
+
+      function playRushSound() {
+        if (!audioContext || audioContext.state !== "running") return;
+        const start = audioContext.currentTime;
+        [523, 659, 784, 1047, 1318].forEach(function (frequency, index) {
+          const oscillator = audioContext.createOscillator();
+          const envelope = audioContext.createGain();
+          const noteStart = start + index * .065;
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, noteStart);
+          envelope.gain.setValueAtTime(.0001, noteStart);
+          envelope.gain.exponentialRampToValueAtTime(.14, noteStart + .02);
+          envelope.gain.exponentialRampToValueAtTime(.0001, noteStart + .38);
+          oscillator.connect(envelope);
+          envelope.connect(ensureAudioGainNode());
+          oscillator.start(noteStart);
+          oscillator.stop(noteStart + .4);
+        });
+        const sweep = audioContext.createOscillator();
+        const sweepGain = audioContext.createGain();
+        sweep.type = "triangle";
+        sweep.frequency.setValueAtTime(180, start);
+        sweep.frequency.exponentialRampToValueAtTime(720, start + .42);
+        sweepGain.gain.setValueAtTime(.0001, start);
+        sweepGain.gain.exponentialRampToValueAtTime(.035, start + .08);
+        sweepGain.gain.exponentialRampToValueAtTime(.0001, start + .48);
+        sweep.connect(sweepGain);
+        sweepGain.connect(ensureAudioGainNode());
+        sweep.start(start);
+        sweep.stop(start + .5);
+      }
+
+        function playSpecialEntrySound(type) {
+        if (type === "revive") return;
+    }
+      
+
+      function playSpecialAudio(audioId) {
+  console.log("音声再生呼び出し:", audioId, "ミュート:", audioMuted);
+    const audio = $(audioId);
+
+  if (!audio) {
+    console.error("効果音が見つかりません:", audioId);
+    return;
+  }
+
+  audio.pause();
+  audio.currentTime = 0;
+  audio.volume = 0.8;
+  audio.muted = audioMuted;
+
+  audio.play().catch(function(error) {
+    console.error("効果音の再生に失敗しました:", error);
+  });
+}
+
+      function showSpecialEffects(type) {
+        const effects = $("specialEffects");
+        const app = document.querySelector(".app");
+        window.clearTimeout(specialEffectTimer);
+        effects.classList.remove("show", "rush", "upper-rush", "revive");
+        app.classList.remove("special-shake", "upper-rush-impact");
+        effects.replaceChildren();
+        const sparkCount = type === "upper-rush" ? 48 : 24;
+        for (let index = 0; index < sparkCount; index += 1) {
+          const spark = document.createElement("span");
+          spark.className = "special-spark";
+          spark.style.setProperty("--spark-angle", index * 360 / sparkCount + "deg");
+          spark.style.setProperty("--spark-delay", index % 4 * .025 + "s");
+          effects.appendChild(spark);
+        }
+        effects.setAttribute("aria-hidden", "false");
+        void effects.offsetWidth;
+        effects.classList.add(type, "show");
+        void app.offsetWidth;
+        app.classList.add("special-shake");
+        if (type === "upper-rush") app.classList.add("upper-rush-impact");
+        specialEffectTimer = window.setTimeout(function () {
+          effects.classList.remove("show", "rush", "upper-rush", "revive");
+          effects.setAttribute("aria-hidden", "true");
+          effects.replaceChildren();
+          app.classList.remove("special-shake", "upper-rush-impact");
+          specialEffectTimer = null;
+        }, type === "upper-rush" ? 1800 : 1300);
+      }
+
+      function resumeMusicAfterSpecial() {
+        if (battling) {
+          startBattleMusic();
+        } else if (!$("trainingView").classList.contains("hidden")) {
+          syncTrainingMusic();
+        } else if ($("homeView").classList.contains("active")) {
+          requestScreenMusic("home");
+        }
+      }
+
+      function runNextSpecialTransition() {
+        const transition = specialTransitionQueue.shift();
+        if (!transition) return;
+        specialTransitionActive = true;
+        const blackout = $("specialBlackout");
+        stopScreenMusic();
+        stopBattleMusic();
+        if (audioContext) {
+          const gain = ensureBgmGainNode().gain;
+          gain.cancelScheduledValues(audioContext.currentTime);
+          gain.setTargetAtTime(0, audioContext.currentTime, .015);
+        }
+        blackout.hidden = false;
+        blackout.setAttribute("aria-hidden", "false");
+        void blackout.offsetWidth;
+        blackout.classList.add("show");
+        if (transition.type === "revive") {
+  playSpecialAudio("reviveAudio");
+} else {
+  playSpecialAudio("rushAudio");
+}
+        window.setTimeout(function () {
+          if (transition.prepare) transition.prepare();
+          blackout.classList.remove("show");
+          blackout.setAttribute("aria-hidden", "true");
+          blackout.hidden = true;
+          if (audioContext) {
+            const gain = ensureBgmGainNode().gain;
+            gain.cancelScheduledValues(audioContext.currentTime);
+            gain.setTargetAtTime(1, audioContext.currentTime, .025);
+          }
+          playSpecialEntrySound(transition.type);
+          showSpecialEffects(transition.type);
+          transition.reveal();
+          window.setTimeout(resumeMusicAfterSpecial, 250);
+          window.setTimeout(function () {
+            specialTransitionActive = false;
+            render();
+            if (transition.onComplete) transition.onComplete();
+            runNextSpecialTransition();
+          }, transition.duration);
+        }, 1400);
+      }
+
+      function showSpecialTransition(type, reveal, duration, onComplete, prepare) {
+        specialTransitionQueue.push({
+          type: type, reveal: reveal, duration: duration, onComplete: onComplete, prepare: prepare
+        });
+        if (!specialTransitionActive) runNextSpecialTransition();
+      }
+
+      function showRushAward(prepare) {
+        showSpecialTransition("rush", function () {
+          const overlay = $("rushOverlay");
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "false");
+          void overlay.offsetWidth;
+          overlay.classList.add("show");
+        }, 2100, function () {
+          const overlay = $("rushOverlay");
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "true");
+        }, prepare);
+      }
+
+      function showUpperRushCutin(prepare) {
+        showSpecialTransition("upper-rush", function () {
+          const overlay = $("upperRushCutin");
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "false");
+          void overlay.offsetWidth;
+          overlay.classList.add("show");
+         
+        }, 1800, function () {
+          const overlay = $("upperRushCutin");
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "true");
+        }, prepare);
+      }
+
+   function playAwakeningSound() {
+  playSpecialAudio("preAlert2Audio");
+}
+
+      function showAwakeningAward(multiplier, grantsRush, prepare) {
+        const reveal = function () {
+          const overlay = $("awakeningOverlay");
+          const level = grantsRush ? 5 : multiplier >= 2 ? 4 : multiplier >= 1.8 ? 3 : multiplier >= 1.5 ? 2 : 1;
+          const app = document.querySelector(".app");
+          if (awakeningCleanupTimer !== null) window.clearTimeout(awakeningCleanupTimer);
+          document.body.classList.remove("awakening-shake-1", "awakening-shake-2", "awakening-shake-3", "awakening-shake-4", "awakening-shake-5");
+          app.classList.add("awakening-freeze");
+          $("awakeningMultiplier").textContent = "全ステータス " + multiplier + "倍" + (grantsRush ? " ＋ RUSH" : "");
+          overlay.classList.remove("show", "level-1", "level-2", "level-3", "level-4", "level-5");
+          overlay.setAttribute("aria-hidden", "false");
+          void overlay.offsetWidth;
+          overlay.classList.add("level-" + level, "show");
+          document.body.classList.add("awakening-shake-" + level);
+          playAwakeningSound();
+          awakeningCleanupTimer = window.setTimeout(function () {
+            overlay.classList.remove("show", "level-1", "level-2", "level-3", "level-4", "level-5");
+            overlay.setAttribute("aria-hidden", "true");
+            app.classList.remove("awakening-freeze");
+            document.body.classList.remove("awakening-shake-1", "awakening-shake-2", "awakening-shake-3", "awakening-shake-4", "awakening-shake-5");
+            awakeningCleanupTimer = null;
+          }, 2250);
+        };
+        if (multiplier >= 1.8) {
+          showSpecialTransition("rush", reveal, 2250, null, prepare);
+        } else {
+          reveal();
+        }
+      }
+
+      function playReviveSound() {
+        if (!audioContext || audioContext.state !== "running") return;
+        const start = audioContext.currentTime;
+        [880, 659, 784, 1047, 1318].forEach(function (frequency, index) {
+          playBattleTone(frequency, start + index * .2, .18, .035 + index * .004, "sine");
+        });
+        [523, 659, 784].forEach(function (frequency, index) {
+          playBattleTone(frequency, start + 1.12 + index * .07, .42, .052, "triangle");
+        });
+      }
+
+      function showReviveAward(restoredHp, onComplete, prepare) {
+        showSpecialTransition("revive", function () {
+          const overlay = $("reviveOverlay");
+          const app = document.querySelector(".app");
+          $("reviveHpText").textContent = "HP " + restoredHp + " で復活！";
+          overlay.classList.remove("show");
+          overlay.setAttribute("aria-hidden", "false");
+          app.classList.add("revive-freeze");
+          void overlay.offsetWidth;
+          overlay.classList.add("show");
+        }, 3000, function () {
+          $("reviveOverlay").classList.remove("show");
+          $("reviveOverlay").setAttribute("aria-hidden", "true");
+          document.querySelector(".app").classList.remove("revive-freeze");
+          onComplete();
+        }, prepare);
+      }
+
+      function showBattleReady() {
+        const readyStatIds = {
+          hp: "readyHp", attack: "readyAttack", defense: "readyDefense",
+          speed: "readySpeed", wisdom: "readyWisdom"
+        };
+        Object.keys(readyStatIds).forEach(function (key) {
+          $(readyStatIds[key]).textContent = state.stats[key];
+        });
+        const enemy = enemyForStage(0);
+        $("readyEnemyName").textContent = enemyDisplayName(enemy);
+        $("readyEnemyStats").textContent = "HP " + enemy.hp + " ・攻撃 " + enemy.attack + " ・防御 " + enemy.defense;
+        $("battleFeed").replaceChildren();
+        selectTab("ready");
+        requestScreenMusic("training");
+      }
+
+      function startTrainingRun() {
+        if (spinning || battling || specialTransitionActive) return;
+        prepareAudio();
+        if (!state.trainingActive) {
+          state.trainingActive = true;
+          state.normalSpins = 0;
+          state.rushSpinsRemaining = 0;
+          upperRushSpinsRemaining = 0;
+          state.runCompleted = false;
+          state.turnMarkTypes = Array.from({ length: 10 }, function () { return rollTurnMarkType(); });
+        }
+
+        spinning = true;
+        render();
+        const upperRushSpin = upperRushSpinsRemaining > 0;
+        const rushSpin = upperRushSpin || state.rushSpinsRemaining > 0;
+        const nextNormalSpin = state.normalSpins + 1;
+        const minimum = rushSpin ? 15 : 0;
+        const maximum = rushSpin ? 20 : nextNormalSpin <= 5 ? 5 : 20;
+        const upperRushValue = upperRushSpin ? [20, 30, 40, 50][Math.floor(Math.random() * 4)] : null;
+        const results = statSlots.map(function () {
+          return upperRushSpin ? upperRushValue : rollValue(minimum, maximum);
+        });
+        const reels = Array.from(document.querySelectorAll(".stat-slot"));
+        let reelsStopped = 0;
+
+        reels.forEach(function (reel, index) {
+          const value = reel.querySelector(".slot-value");
+          const range = reel.querySelector(".slot-range");
+          reel.classList.remove("jackpot-vibrate", "upper-rush-30", "upper-rush-40", "upper-rush-50");
+          range.textContent = upperRushSpin ? "+20 / +30 / +40 / +50" : minimum + "〜" + maximum;
+          reel.classList.add("spinning");
+          const timer = window.setInterval(function () {
+            showRollValue(value, rollValue(minimum, maximum));
+          }, 55);
+          window.setTimeout(function () {
+            window.clearInterval(timer);
+            reel.classList.remove("spinning");
+            const result = results[index];
+            const slot = statSlots[index];
+            showRollValue(value, result);
+            state.stats[slot.key] += result;
+            if (upperRushSpin && result >= 30) reel.classList.add("upper-rush-" + result);
+            if (result >= 16) reel.classList.add("jackpot-vibrate");
+            playScoreSound(upperRushSpin ? maximum - minimum : result - minimum, maximum - minimum);
+            reelsStopped += 1;
+            if (reelsStopped === reels.length) finishSpin();
+          }, 1000 + index * 140);
+        });
+
+        function finishSpin() {
+          let multiplierBonus = null;
+          let awakeningResult = null;
+          let upperRushTriggered = false;
+          let markRushTriggered = false;
+          let consumedMarkType = "white";
+          if (upperRushSpin) {
+            upperRushSpinsRemaining -= 1;
+            if (upperRushSpinsRemaining === 0) state.rushSpinsRemaining = 3;
+          } else if (rushSpin) {
+            state.rushSpinsRemaining -= 1;
+            upperRushTriggered = Math.random() < .1;
+            if (upperRushTriggered) upperRushSpinsRemaining = 5;
+          } else {
+            state.normalSpins += 1;
+            consumedMarkType = state.turnMarkTypes[state.normalSpins - 1] || "white";
+            if (consumedMarkType === "green") {
+              markRushTriggered = Math.random() < .5;
+            } else if (consumedMarkType === "red") {
+              markRushTriggered = true;
+            } else if (consumedMarkType === "gold") {
+              upperRushTriggered = true;
+              upperRushSpinsRemaining = 5;
+            }
+            if (state.normalSpins >= 5) {
+              awakeningResult = rollAwakeningOutcome();
+              if (awakeningResult.hit) {
+                multiplierBonus = awakeningResult.multiplier;
+                Object.keys(state.stats).forEach(function (key) {
+                  state.stats[key] = Math.round(state.stats[key] * multiplierBonus);
+                });
+              }
+            }
+          }
+          const awakeningRush = awakeningResult !== null && awakeningResult.rush;
+          const rushHit = !rushSpin && !upperRushTriggered && (
+            awakeningRush ||
+            markRushTriggered ||
+            (consumedMarkType === "white" && Math.random() < .1)
+          );
+          if (rushHit) state.rushSpinsRemaining += 3;
+          spinning = false;
+          const completedRun = state.normalSpins >= 10 && state.rushSpinsRemaining === 0 && upperRushSpinsRemaining === 0;
+          state.trainingActive = !completedRun;
+          const spinMessage = upperRushTriggered
+            ? "上位RUSH突入！5回転のボーナスルーレット！"
+            : rushHit
+              ? (awakeningRush ? "" : "RUSH突入！3回転のボーナスルーレット！")
+              : upperRushSpin
+                ? upperRushSpinsRemaining > 0
+                  ? "上位RUSH！"
+                  : "上位RUSH終了！"
+                : rushSpin
+                  ? state.rushSpinsRemaining > 0
+                    ? "RUSH！"
+                    : "RUSH終了！通常育成に戻ります。"
+                  : "5つの能力が成長！";
+          const multiplierMessage = awakeningResult && awakeningResult.hit
+            ? state.normalSpins + "回転目、覚醒当たり！全ステータスが" + multiplierBonus + "倍" + (awakeningRush ? "＋RUSH！" : "！")
+            : "";
+          const trainingMessage = [multiplierMessage, spinMessage].filter(Boolean).join(" ");
+          const revealTrainingState = function () {
+            $("trainingMessage").textContent = trainingMessage;
+            render();
+          };
+          const highAwakening = multiplierBonus !== null && multiplierBonus >= 1.8;
+          const prepareAwakening = function () {
+            $("trainingMessage").textContent = trainingMessage;
+            render();
+          };
+          saveState();
+          if (highAwakening) {
+            showAwakeningAward(multiplierBonus, awakeningRush, prepareAwakening);
+          } else if (rushHit || upperRushTriggered) {
+            if (multiplierBonus !== null) {
+              $("trainingMessage").textContent = multiplierMessage.replace("＋RUSH！", "！");
+              showAwakeningAward(multiplierBonus, false);
+            }
+          } else {
+            revealTrainingState();
+            if (!completedRun) syncTrainingMusic();
+            if (multiplierBonus !== null) showAwakeningAward(multiplierBonus, awakeningRush);
+          }
+          if (upperRushTriggered) showUpperRushCutin(revealTrainingState);
+          if (rushHit && !awakeningRush) {
+            if (multiplierBonus !== null) {
+              window.setTimeout(function () { showRushAward(revealTrainingState); }, 2300);
+            } else {
+              showRushAward(revealTrainingState);
+            }
+            return;
+          }
+          if (completedRun) {
+            $("trainingMessage").textContent = "育成終了！ステータスを確認してください。";
+            showBattleReady();
+          }
+        }
+      }
+
+      function addBattleLine(message, highlight) {
+        const line = document.createElement("p");
+        line.textContent = message;
+        if (highlight) line.className = "highlight";
+        $("battleFeed").appendChild(line);
+        while ($("battleFeed").childElementCount > 4) {
+          $("battleFeed").firstElementChild.remove();
+        }
+      }
+
+      function startBattleRun() {
+        if (battling || specialTransitionActive) return;
+        stopScreenMusic();
+        $("battleView").classList.remove("result-mode");
+        hideStreakAnnouncement();
+        battleRunWins = 0;
+        battling = true;
+        startBattleMusic();
+        playBattleStartSound();
+        let playerHp = state.stats.hp;
+        let reviveAttemptsRemaining = state.stats.wisdom >= 150 ? 1 : 0;
+        let additionalReviveGranted = false;
+        let enemy = enemyForStage(battleRunWins);
+        let enemyHp = enemy.hp;
+        let turn = 0;
+        let battleSpeedMultiplier = 1;
+        let fastBattle = false;
+        let bossAnnouncementTimer = null;
+        $("battleOutcome").textContent = "";
+        $("battleOutcome").className = "battle-outcome";
+        $("runResult").hidden = true;
+        $("battleArena").classList.remove("fast-battle", "speed-2", "speed-3", "player-attacking", "enemy-attacking", "player-hit", "enemy-hit", "player-special", "enemy-special");
+        $("battleFeed").replaceChildren();
+        selectTab("battle");
+        render();
+
+       function updateBattleSpeed() {
+    const hpSpeedMultiplier = playerHp * 2 >= state.stats.hp
+        ? 20
+        : playerHp * 10 >= state.stats.hp * 3 ? 5 : 1;
+
+    battleSpeedMultiplier = hpSpeedMultiplier > 1
+        ? hpSpeedMultiplier
+        : selectedBattleSpeed;
+
+    fastBattle = battleSpeedMultiplier >= 20;
+
+    const arena = $("battleArena");
+    arena.classList.toggle("fast-battle", fastBattle);
+    arena.classList.toggle("speed-2", battleSpeedMultiplier === 2);
+    arena.classList.toggle("speed-5", battleSpeedMultiplier === 5);
+    arena.classList.toggle("speed-10", battleSpeedMultiplier === 10);
+
+    const speedControl = $("battleSpeedControl");
+
+    speedControl.querySelectorAll("[data-battle-speed]").forEach(function (button) {
+        button.setAttribute(
+            "aria-pressed",
+            String(Number(button.dataset.battleSpeed) === selectedBattleSpeed)
+        );
+    });
+
+    speedControl.classList.toggle("hp-override", hpSpeedMultiplier > 1);
+
+    $("battleSpeedStatus").textContent = hpSpeedMultiplier > 1
+        ? "×" + battleSpeedMultiplier
+        : "×" + battleSpeedMultiplier;
+}
+function updateBattleSpeed() {
+    const hpSpeedMultiplier = playerHp * 2 >= state.stats.hp
+        ? 20
+        : playerHp * 10 >= state.stats.hp * 3 ? 5 : 1;
+
+    battleSpeedMultiplier = hpSpeedMultiplier > 1
+        ? hpSpeedMultiplier
+        : selectedBattleSpeed;
+
+    fastBattle = battleSpeedMultiplier >= 20;
+
+    const arena = $("battleArena");
+    arena.classList.toggle("fast-battle", fastBattle);
+    arena.classList.toggle("speed-2", battleSpeedMultiplier === 2);
+    arena.classList.toggle("speed-5", battleSpeedMultiplier === 5);
+    arena.classList.toggle("speed-10", battleSpeedMultiplier === 10);
+
+    const speedControl = $("battleSpeedControl");
+
+    speedControl.querySelectorAll("[data-battle-speed]").forEach(function (button) {
+        button.setAttribute(
+            "aria-pressed",
+            String(Number(button.dataset.battleSpeed) === selectedBattleSpeed)
+        );
+    });
+
+    speedControl.classList.toggle("hp-override", hpSpeedMultiplier > 1);
+
+    $("battleSpeedStatus").textContent = hpSpeedMultiplier > 1
+        ? "×" + battleSpeedMultiplier
+        : "×" + battleSpeedMultiplier;
+}
+        activeBattleSpeedUpdater = updateBattleSpeed;
+
+        function updateBattleBackdrop() {
+          const arena = $("battleArena");
+          const milestone = Math.min(1000, Math.floor(battleRunWins / 100) * 100);
+          for (let streak = 100; streak <= 1000; streak += 100) {
+            arena.classList.toggle("streak-" + streak, milestone === streak);
+          }
+        }
+
+        function announceEnemyArrival() {
+          const announcement = $("bossAnnouncement");
+          window.clearTimeout(bossAnnouncementTimer);
+          announcement.classList.remove("show", "midboss", "boss");
+          announcement.textContent = "";
+          announcement.setAttribute("aria-hidden", "true");
+          $("battleEnemyName").textContent = enemyDisplayName(enemy);
+          if (!enemy.bossType) {
+            addBattleLine(enemy.name + "が あらわれた！");
+            return;
+          }
+          const isFinalBoss = enemy.bossType === "boss";
+          announcement.textContent = isFinalBoss ? "ボス出現！" : "中ボス出現！";
+          announcement.classList.add("show", enemy.bossType);
+          announcement.setAttribute("aria-hidden", "false");
+          playBossArrivalSound(enemy.bossType);
+          addBattleLine(announcement.textContent + " " + enemy.name + "が あらわれた！", true);
+          bossAnnouncementTimer = window.setTimeout(function () {
+            announcement.classList.remove("show", "midboss", "boss");
+            announcement.setAttribute("aria-hidden", "true");
+          }, battleDelay(1800));
+        }
+
+        function battleDelay(milliseconds) {
+          return milliseconds / battleSpeedMultiplier;
+        }
+
+        function updateHp() {
+          $("playerHpLabel").textContent = "HP " + Math.max(0, playerHp) + " / " + state.stats.hp;
+          $("enemyHpLabel").textContent = "HP " + Math.max(0, enemyHp) + " / " + enemy.hp;
+          $("playerHpBar").style.width = Math.max(0, playerHp / state.stats.hp * 100) + "%";
+          $("enemyHpBar").style.width = Math.max(0, enemyHp / enemy.hp * 100) + "%";
+          updateBattleSpeed();
+        }
+
+        function animateAttack(actor, damage, special) {
+          playBattleAttackSound(actor, special, fastBattle);
+          const arena = $("battleArena");
+          const attackClass = actor === "player" ? "player-attacking" : "enemy-attacking";
+          const hitClass = actor === "player" ? "enemy-hit" : "player-hit";
+          const specialClass = actor === "player" ? "player-special" : "enemy-special";
+          const targetSprite = actor === "player" ? $("enemySprite") : $("playerSprite");
+          arena.classList.remove("player-attacking", "enemy-attacking", "player-hit", "enemy-hit", "player-special", "enemy-special");
+          void arena.offsetWidth;
+          arena.classList.add(attackClass, hitClass);
+          if (special) arena.classList.add(specialClass);
+          const effect = $("battleFx");
+          effect.textContent = special ? "ズドン！" : "ヒット！";
+          effect.classList.remove("show");
+          void effect.offsetWidth;
+          effect.classList.add("show");
+          const damageLabel = document.createElement("span");
+          damageLabel.className = "damage-number";
+          damageLabel.textContent = "-" + damage;
+          targetSprite.appendChild(damageLabel);
+          window.setTimeout(function () {
+            damageLabel.remove();
+            arena.classList.remove(attackClass, hitClass, specialClass);
+          }, battleDelay(720));
+        }
+
+        function finishRun() {
+          stopBattleMusic();
+          window.clearTimeout(bossAnnouncementTimer);
+          $("bossAnnouncement").classList.remove("show", "midboss", "boss");
+          $("bossAnnouncement").setAttribute("aria-hidden", "true");
+          hideStreakAnnouncement();
+          battling = false;
+          activeBattleSpeedUpdater = null;
+          $("battleArena").classList.remove("fast-battle", "speed-2", "speed-3");
+          state.lastStreak = battleRunWins;
+          state.bestStreak = Math.max(getBestStreak(), battleRunWins);
+          state.runCompleted = true;
+          runHistory.unshift({
+            date: new Date().toISOString(),
+            streak: battleRunWins,
+            bestStreak: state.bestStreak,
+            stats: {
+              hp: state.stats.hp, attack: state.stats.attack, defense: state.stats.defense,
+              speed: state.stats.speed, wisdom: state.stats.wisdom
+            }
+          });
+          saveHistory();
+          addBattleLine("かんたは力つきた……今回の連戦はここまで！");
+          $("battleOutcome").textContent = "今回の結果：" + battleRunWins + "連勝！";
+          $("battleOutcome").className = "battle-outcome " + (battleRunWins > 0 ? "win" : "lose");
+          $("runResultTitle").textContent = battleRunWins + "連勝！";
+          $("runResultDetails").textContent = "最高連勝記録：" + getBestStreak() + "連勝";
+          $("runResult").hidden = false;
+          $("battleView").classList.add("result-mode");
+          updateHp();
+          saveState();
+          render();
+        }
+
+        function attemptRevive() {
+          const chance = Math.min(.5, state.stats.wisdom * .002);
+          while (reviveAttemptsRemaining > 0) {
+            reviveAttemptsRemaining -= 1;
+            if (Math.random() < chance) {
+              const recoveryRatio = Math.min(1, state.stats.wisdom * .005);
+              playerHp = Math.min(state.stats.hp, Math.max(1, Math.floor(state.stats.hp * recoveryRatio)));
+              if (state.stats.wisdom >= 250 && !additionalReviveGranted) {
+                reviveAttemptsRemaining = 1;
+                additionalReviveGranted = true;
+              }
+              showReviveAward(playerHp, function () {
+                window.setTimeout(takeTurn, battleDelay(350));
+              }, function () {
+                addBattleLine("復活抽選に当たり、かんたがHP " + playerHp + " で復活！", true);
+                updateHp();
+              });
+              return true;
+            }
+            addBattleLine("復活抽選にはずれた……");
+          }
+          return false;
+        }
+
+        function nextEnemy() {
+          if (!battling) return;
+          enemy = enemyForStage(battleRunWins);
+          enemyHp = enemy.hp;
+          turn = 0;
+          updateBattleBackdrop();
+          updateBattleSpeed();
+          $("enemySprite").innerHTML = monsterSprite(enemy);
+          $("battleEnemyName").textContent = enemy.name;
+          $("enemyHpLabel").textContent = "HP " + enemyHp + " / " + enemy.hp;
+          $("enemyHpBar").style.width = "100%";
+          $("playerHpLabel").textContent = "HP " + Math.max(0, playerHp) + " / " + state.stats.hp;
+          announceEnemyArrival();
+          window.setTimeout(takeTurn, battleDelay(650));
+        }
+
+        function winFight() {
+          battleRunWins += 1;
+          state.wins += 1;
+          updateBattleBackdrop();
+          if (battleRunWins % 10 === 0) showStreakAnnouncement(battleRunWins);
+          addBattleLine(enemy.name + "を撃破！ " + battleRunWins + "連勝！", true);
+          saveState();
+          render();
+          updateHp();
+          window.setTimeout(nextEnemy, battleDelay(950));
+        }
+
+        function takeTurn() {
+          turn += 1;
+          const playerFirst = state.stats.speed >= enemy.speed;
+          const first = playerFirst ? "player" : "enemy";
+          const order = [first, first === "player" ? "enemy" : "player"];
+          let actionIndex = 0;
+
+          function playNextAction() {
+            if (playerHp <= 0) {
+              if (attemptRevive()) return;
+              finishRun();
+              return;
+            }
+            if (enemyHp <= 0) {
+              winFight();
+              return;
+            }
+            if (actionIndex >= order.length) {
+              updateHp();
+              window.setTimeout(takeTurn, battleDelay(520));
+              return;
+            }
+
+            const actor = order[actionIndex];
+            actionIndex += 1;
+            if (actor === "player") {
+              const special = Math.random() < Math.min(.38, state.stats.wisdom / 100);
+              const damage = Math.max(1, Math.floor((state.stats.attack * (special ? 1.8 : 1) - enemy.defense * .45) * (.85 + Math.random() * .3)));
+              enemyHp = Math.max(0, enemyHp - damage);
+              addBattleLine("かんたの" + (special ? "ひらめき攻撃！" : "こうげき！") + " " + damage + "ダメージ！");
+              animateAttack(actor, damage, special);
+            } else {
+              const special = Math.random() < Math.min(.3, enemy.wisdom / 100);
+              const damage = Math.max(1, Math.floor((enemy.attack * (special ? 1.55 : 1) - state.stats.defense * .5) * (.85 + Math.random() * .3)));
+              playerHp = Math.max(0, playerHp - damage);
+              addBattleLine(enemy.name + "の" + (special ? "とくしゅ攻撃！" : "こうげき！") + " " + damage + "ダメージ！");
+              animateAttack(actor, damage, special);
+            }
+            updateHp();
+            window.setTimeout(playNextAction, battleDelay(720));
+          }
+
+          playNextAction();
+        }
+
+        enemy = enemyForStage(battleRunWins);
+        enemyHp = enemy.hp;
+        $("enemySprite").innerHTML = monsterSprite(enemy);
+        $("battleEnemyName").textContent = enemyDisplayName(enemy);
+        $("playerHpLabel").textContent = "HP " + playerHp + " / " + state.stats.hp;
+        $("enemyHpLabel").textContent = "HP " + enemyHp + " / " + enemy.hp;
+        $("playerHpBar").style.width = "100%";
+        $("enemyHpBar").style.width = "100%";
+        updateBattleBackdrop();
+        updateBattleSpeed();
+        announceEnemyArrival();
+        window.setTimeout(takeTurn, battleDelay(650));
+      }
+
+      function resetAllData() {
+        if (spinning || battling || specialTransitionActive) return;
+        if (!window.confirm("育成データと過去の冒険記録をすべてリセットします。よろしいですか？")) return;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(HISTORY_KEY);
+        } catch (error) {
+          console.error("セーブデータをリセットできませんでした:", error);
+          showToast("データをリセットできませんでした。ブラウザの設定を確認してください。");
+          return;
+        }
+        state = JSON.parse(JSON.stringify(initialState));
+        runHistory = [];
+        upperRushSpinsRemaining = 0;
+        battleRunWins = 0;
+        $("battleFeed").replaceChildren();
+        $("battleOutcome").textContent = "";
+        hideStreakAnnouncement();
+        render();
+        showHome();
+        showToast("育成データと過去の冒険記録をリセットしました。");
+      }
+
+      function showHome() {
+        if (spinning || battling) return;
+        $("homeView").classList.add("active");
+        $("homeView").setAttribute("aria-hidden", "false");
+        $("trainingView").classList.add("hidden");
+        $("trainingView").setAttribute("aria-hidden", "true");
+        $("battleReadyView").classList.remove("active");
+        $("battleReadyView").setAttribute("aria-hidden", "true");
+        $("battleView").classList.remove("active", "result-mode");
+        $("battleView").setAttribute("aria-hidden", "true");
+        requestScreenMusic("home");
+      }
+
+      $("spinButton").addEventListener("click", startTrainingRun);
+      $("startButton").addEventListener("click", function () {
+        if (spinning || battling) return;
+        state.stats = JSON.parse(JSON.stringify(initialState.stats));
+        state.normalSpins = 0;
+        state.rushSpinsRemaining = 0;
+        state.turnMarkTypes = Array(10).fill("white");
+        upperRushSpinsRemaining = 0;
+        state.trainingActive = false;
+        state.runCompleted = false;
+        saveState();
+        render();
+        $("battleView").classList.remove("result-mode");
+        $("homeView").classList.remove("active");
+        $("homeView").setAttribute("aria-hidden", "true");
+        selectTab("training");
+        requestScreenMusic("training");
+      });
+      $("homeResetButton").addEventListener("click", resetAllData);
+      $("historyButton").addEventListener("click", openHistory);
+      $("historyCloseButton").addEventListener("click", closeHistory);
+      $("probabilityButton").addEventListener("click", openProbability);
+      $("probabilityCloseButton").addEventListener("click", closeProbability);
+      $("historyView").addEventListener("click", function (event) {
+        if (event.target === $("historyView")) closeHistory();
+      });
+      $("probabilityView").addEventListener("click", function (event) {
+        if (event.target === $("probabilityView")) closeProbability();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          if (!$("historyView").hidden) closeHistory();
+          if (!$("probabilityView").hidden) closeProbability();
+        }
+      });
+      $("battleStartButton").addEventListener("click", startBattleRun);
+      $("battleSpeedControl").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-battle-speed]");
+        if (!button || !battling) return;
+        const speed = Number(button.dataset.battleSpeed);
+        if (speed < 1 || speed > 100) return;
+        selectedBattleSpeed = speed;
+        if (activeBattleSpeedUpdater) activeBattleSpeedUpdater();
+      });
+      $("returnHomeButton").addEventListener("click", showHome);
+      $("musicMuteButton").addEventListener("click", function () {
+        setAudioMuted(!audioMuted);
+      });
+      $("battleButton").addEventListener("click", function () {
+        showHome();
+      });
+      let initialMusicRequested = false;
+      function startMusicOnFirstInteraction() {
+        if (initialMusicRequested) return;
+        initialMusicRequested = true;
+        if ($("battleView").classList.contains("active")) return;
+        requestScreenMusic($("homeView").classList.contains("active") ? "home" : "training");
+      }
+      document.addEventListener("pointerdown", startMusicOnFirstInteraction);
+      document.addEventListener("keydown", startMusicOnFirstInteraction);
+
+      render();
+    }());
+  </script>
+</body>
+</html>

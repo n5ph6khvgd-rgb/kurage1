@@ -766,7 +766,7 @@
           <div class="battle-arena" id="battleArena">
             <div class="fighter">
               <div class="fighter-art" id="playerSprite" aria-hidden="true">
-                <img id="battleKantaImage" src="assets/kanta-rush.png" alt="">
+                <img id="battleKantaImage" src="kanta-rush.png" alt="">
               </div>
               <strong>かんた</strong>
               <div class="hp-track"><div class="hp-fill" id="playerHpBar" style="width:100%"></div></div>
@@ -878,7 +878,7 @@
   </div>
   <div class="kanta-cutin-overlay" id="upperRushCutin" aria-hidden="true">
     <div class="kanta-cutin-panel upper-rush">
-      <img class="kanta-cutin-image" src="assets/kanta-rush.png" alt="">
+      <img class="kanta-cutin-image" src="kanta-rush.png" alt="">
       <div class="kanta-cutin-copy">
         <small>UPPER RUSH</small>
         <strong>「上位RUSH！」</strong>
@@ -888,7 +888,7 @@
   </div>
   <div class="revive-overlay" id="reviveOverlay" aria-hidden="true">
     <div class="kanta-cutin-panel revive">
-      <img class="kanta-cutin-image" src="assets/kanta-rush.png" alt="">
+      <img class="kanta-cutin-image" src="kanta-rush.png" alt="">
       <div class="kanta-cutin-copy">
         <small>REVIVAL</small>
         <strong>「まだ...終われない！」</strong>
@@ -904,7 +904,7 @@
 <audio id="rushAudio" preload="auto" src="revive.mp3"></audio>   
 <source src="pre-alert.mp3" type="audio/mpeg">
 </audio>
-  <audio id="awakeningAudio" preload="auto" src="assets/awakening.mp3"></audio>
+  <audio id="awakeningAudio" preload="auto" src="awakening.mp3"></audio>
 
   <script>
     (function () {
@@ -1177,10 +1177,10 @@
         document.body.classList.toggle("rush-mode", rushMode);
         document.body.classList.toggle("upper-rush-mode", upperRushMode);
         const trainingImage = rushMode
-          ? "assets/kanta-rush.png"
+          ? "kanta-rush.png"
           : state.normalSpins >= 4
-            ? "assets/kanta-training-later.png"
-            : "assets/kanta-training-start.png";
+            ? "kanta-training-later.png"
+            : "kanta-training-start.png";
         if ($("trainingKantaImage").getAttribute("src") !== trainingImage) {
           $("trainingKantaImage").setAttribute("src", trainingImage);
         }

@@ -1205,7 +1205,7 @@
         const nextMaximum = state.rushSpinsRemaining > 0 ? 20 : state.normalSpins < 5 ? 5 : 20;
         document.querySelectorAll(".stat-slot").forEach(function (slot) {
           slot.querySelector(".slot-range").textContent = upperRushMode
-            ? "+20 / +30 / +40 / +50"
+            ? "20/30/40/50"
             : nextMinimum + "〜" + nextMaximum;
         });
         const enemy = enemyForStage(battling ? battleRunWins : 0);
@@ -1870,7 +1870,7 @@
           const value = reel.querySelector(".slot-value");
           const range = reel.querySelector(".slot-range");
           reel.classList.remove("jackpot-vibrate", "upper-rush-30", "upper-rush-40", "upper-rush-50");
-          range.textContent = upperRushSpin ? "+20 / +30 / +40 / +50" : minimum + "〜" + maximum;
+          range.textContent = upperRushSpin ? "20/30/40/50" : minimum + "〜" + maximum;
           reel.classList.add("spinning");
           const timer = window.setInterval(function () {
             showRollValue(value, rollValue(minimum, maximum));

@@ -2133,7 +2133,7 @@ prepareAudio().then(function () {
         const minimum = rushSpin ? 15 : 0;
         const maximum = rushSpin ? 20 : nextNormalSpin <= 5 ? 5 : 20;
         const upperRushValue = upperRushSpin ? [20, 30, 40, 50][Math.floor(Math.random() * 4)] : null;
-        const upperRush500Bonus = upperRushSpin;
+        const upperRush500Bonus = upperRushSpin && Math.random() < 0.05;
         const results = statSlots.map(function () {
           return upperRushSpin ? upperRushValue : rollValue(minimum, maximum);
         });

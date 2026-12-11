@@ -548,6 +548,15 @@
     .app.awakening-freeze .layout, .app.awakening-freeze .layout * { animation-play-state: paused !important; }
     .app.revive-freeze { filter: brightness(.04) saturate(.2); pointer-events: none; }
     .app.revive-freeze .layout, .app.revive-freeze .layout * { animation-play-state: paused !important; }
+    .app.bonus500-freeze {
+     filter: brightness(.04) saturate(.2);
+     pointer-events: none;
+    }
+
+     .app.bonus500-freeze .layout,
+     .app.bonus500-freeze .layout * {
+     animation-play-state: paused !important;
+    }
     body.awakening-shake-1 { --shake-x: 2px; --shake-x-negative: -2px; --shake-iterations: 1; }
     body.awakening-shake-2 { --shake-x: 4px; --shake-x-negative: -4px; --shake-iterations: 2; }
     body.awakening-shake-3 { --shake-x: 7px; --shake-x-negative: -7px; --shake-iterations: 3; }
@@ -582,6 +591,181 @@
     .kanta-cutin-overlay, .revive-overlay { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: rgba(5,9,14,.86); opacity: 0; visibility: hidden; pointer-events: none; }
     .kanta-cutin-overlay { z-index: 25; }
     .revive-overlay { z-index: 26; background: rgba(4,8,14,.94); }
+ .bonus500-power-off {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bonus500-power-off.show {
+  visibility: visible;
+  animation: bonus500-power-dark .9s ease-in forwards;
+}
+
+.bonus500-power-off::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 0%,
+    rgba(255, 255, 255, .15) 25%,
+    #fff 55%,
+    #fff 65%,
+    #000 100%
+  );
+  clip-path: circle(150% at center);
+}
+
+.bonus500-power-off.show::before {
+  animation: bonus500-light-collapse .9s cubic-bezier(.7, 0, 1, 1) forwards;
+}
+
+@keyframes bonus500-power-dark {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes bonus500-light-collapse {
+  0% {
+    clip-path: circle(150% at center);
+    opacity: 1;
+  }
+  70% {
+    clip-path: circle(15% at center);
+    opacity: 1;
+  }
+  90% {
+    clip-path: circle(2% at center);
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(0% at center);
+    opacity: 0;
+  }
+}
+    .bonus500-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle, #49350b 0%, #100d06 75%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bonus500-overlay.show { 
+  visibility: visible;
+  pointer-events: auto;
+  animation: bonus500-overlay-in 3s ease-out both;
+}
+.bonus500-claw {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 160vw;
+  height: 100vh;
+  margin-left: -80vw;
+  margin-top: -50vh;
+  transform: rotate(-18deg) scaleX(0);
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 15%,
+    #fff 16%,
+    #ff3b16 19%,
+    transparent 23%,
+    transparent 39%,
+    #fff 40%,
+    #ff3b16 44%,
+    transparent 48%,
+    transparent 64%,
+    #fff 65%,
+    #ff3b16 69%,
+    transparent 73%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 20px #ff4b16);
+}
+
+.bonus500-overlay.show .bonus500-claw {
+  animation: bonus500-claw-slash .65s ease-out .15s both;
+}
+
+@keyframes bonus500-claw-slash {
+  0% {
+    transform: rotate(-18deg) scaleX(0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-18deg) scaleX(1);
+    opacity: 0;
+  }
+}
+.bonus500-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  transform: scale(.2);
+  animation: bonus500-pop .8s cubic-bezier(.16,1.3,.35,1) .15s both;
+}
+
+.bonus500-content small {
+  color: #fff0a6;
+  font-size: clamp(12px, 3vw, 18px);
+  font-weight: 900;
+  letter-spacing: .3em;
+}
+
+.bonus500-content strong {
+  color: #fff2a0;
+  font-size: clamp(48px, 14vw, 100px);
+  font-weight: 1000;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 12px #ffb700, 0 0 35px #ff8c00, 0 5px 2px #422300;
+}
+
+.bonus500-content span {
+  color: #fff4cf;
+  font-size: clamp(16px, 4vw, 24px);
+  font-weight: 900;
+  text-shadow: 0 0 12px #ffb700;
+}
+
+@keyframes bonus500-overlay-in {
+  0%, 10% { opacity: 0; }
+  20%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bonus500-pop {
+  0% { transform: scale(.2) rotate(-8deg); }
+  75% { transform: scale(1.12) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
     .kanta-cutin-overlay.show, .revive-overlay.show { visibility: visible; pointer-events: auto; animation: kanta-cutin-in 1.8s ease-out both; }
     .kanta-cutin-panel { position: relative; display: grid; grid-template-columns: minmax(112px, 30vw) 1fr; align-items: center; gap: clamp(8px, 3vw, 24px); width: min(940px, 100vw); min-height: 190px; padding: 12px clamp(12px, 4vw, 38px); border-top: 2px solid #e8c85e; border-bottom: 2px solid #e8c85e; background: linear-gradient(105deg, rgba(46,34,18,.2), rgba(55,43,27,.97) 18%, rgba(35,34,31,.98)); box-shadow: 0 12px 35px rgba(0,0,0,.6), 0 0 28px rgba(241,195,69,.28); transform: skewY(-2deg) translateX(100%); }
     .kanta-cutin-overlay.show .kanta-cutin-panel, .revive-overlay.show .kanta-cutin-panel { animation: kanta-cutin-sweep .65s cubic-bezier(.14,.8,.2,1) both; }
@@ -757,7 +941,8 @@
                  <button type="button" class="battle-speed-option" data-battle-speed="2" aria-pressed="false">2×</button>
                  <button type="button" class="battle-speed-option" data-battle-speed="5" aria-pressed="false">5×</button>
                  <button type="button" class="battle-speed-option" data-battle-speed="10" aria-pressed="false">10×</button>
-            </div>
+                 <button type="button" class="battle-speed-option" data-battle-speed="20" aria-pressed="false">20x</button>
+                </div>
               <span class="battle-speed-status" id="battleSpeedStatus" aria-live="polite">×1</span>
             </div>
             <div><h2>連戦バトル</h2><p>かんたのHPが尽きるまで、自動でモンスターと戦い続けるよ。</p></div>
@@ -886,6 +1071,15 @@
       </div>
     </div>
   </div>
+  <div class="bonus500-power-off" id="bonus500PowerOff" aria-hidden="true"></div>
+  <div class="bonus500-overlay" id="bonus500Overlay" aria-hidden="true">
+  <div class="bonus500-claw"></div>
+    <div class="bonus500-content">
+    <small>PREMIUM BONUS</small>
+    <strong>500 BONUS</strong>
+    <span>全ステータス ＋500！</span>
+  </div>
+</div>
   <div class="revive-overlay" id="reviveOverlay" aria-hidden="true">
     <div class="kanta-cutin-panel revive">
       <img class="kanta-cutin-image" src="kanta-rush.png" alt="">
@@ -905,8 +1099,9 @@
 <source src="pre-alert.mp3" type="audio/mpeg">
 </audio>
   <audio id="awakeningAudio" preload="auto" src="awakening.mp3"></audio>
-
-  <script>
+<audio id="bonus500Audio" preload="auto" src="bonus500.mp3"></audio>
+ <audio id="kirisakiAudio" preload="auto" src="kirisaki.mp3"></audio>
+ <script>
     (function () {
       "use strict";
 
@@ -951,9 +1146,13 @@
       let upperRushSpinsRemaining = 0;
       let spinning = false;
       let battling = false;
-      let selectedBattleSpeed = 1;
+      let selectedBattleSpeed = 20;
       let activeBattleSpeedUpdater = null;
       let battleRunWins = 0;
+      let runRushCount = 0;
+      let runUpperRushCount = 0;
+      let runAwakeningCount = 0;
+      let run500BonusCount = 0;
       let toastTimer;
       let streakAnnouncementTimer = null;
       let awakeningCleanupTimer = null;
@@ -1120,7 +1319,14 @@
             value.append(label, amount);
             stats.appendChild(value);
           });
-          entry.append(header, best, stats);
+            const bonusStats = document.createElement("p");
+          bonusStats.className = "history-bonus-stats";
+          bonusStats.textContent =
+          "RUSH：" + (record.rushCount || 0) + "回　" +
+          "上位RUSH：" + (record.upperRushCount || 0) + "回　" +
+          "覚醒：" + (record.awakeningCount || 0) + "回";
+          "500 BONUS：" + (record.bonus500Count || 0) + "回";
+          entry.append(header, best, stats, bonusStats);
           historyList.appendChild(entry);
         });
       }
@@ -1206,7 +1412,7 @@
         document.querySelectorAll(".stat-slot").forEach(function (slot) {
           slot.querySelector(".slot-range").textContent = upperRushMode
             ? "20/30/40/50"
-            : nextMinimum + "〜" + nextMaximum;
+            : nextMinimum + "〜" + nextMaximum; 
         });
         const enemy = enemyForStage(battling ? battleRunWins : 0);
         if (!battling && !$("battleOutcome").textContent) {
@@ -1697,8 +1903,10 @@
         blackout.setAttribute("aria-hidden", "false");
         void blackout.offsetWidth;
         blackout.classList.add("show");
-        if (transition.type === "revive") {
+       if (transition.type === "revive") {
   playSpecialAudio("reviveAudio");
+} else if (transition.type === "bonus500") {
+  playSpecialAudio("bonus500Audio");
 } else {
   playSpecialAudio("rushAudio");
 }
@@ -1722,7 +1930,7 @@
             if (transition.onComplete) transition.onComplete();
             runNextSpecialTransition();
           }, transition.duration);
-        }, 1400);
+        }, 2400);
       }
 
       function showSpecialTransition(type, reveal, duration, onComplete, prepare) {
@@ -1738,6 +1946,25 @@
           overlay.classList.remove("show");
           overlay.setAttribute("aria-hidden", "false");
           void overlay.offsetWidth;
+          const slashAudio = $("kirisakiAudio");
+slashAudio.pause();
+slashAudio.currentTime = 0;
+
+if (!slashAudio.gainNode) {
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const source = audioContext.createMediaElementSource(slashAudio);
+  const gainNode = audioContext.createGain();
+
+  gainNode.gain.value = 5;
+  source.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+
+  slashAudio.gainNode = gainNode;
+  slashAudio.audioContext = audioContext;
+}
+
+slashAudio.audioContext.resume();
+slashAudio.play();
           overlay.classList.add("show");
         }, 2100, function () {
           const overlay = $("rushOverlay");
@@ -1823,7 +2050,53 @@
           onComplete();
         }, prepare);
       }
+  function show500BonusAward(prepare) {
+  const powerOff = $("bonus500PowerOff");
+  const overlay = $("bonus500Overlay");
+  const app = document.querySelector(".app");
+  const slashAudio = $("kirisakiAudio");
 
+  if (prepare) prepare();
+
+  powerOff.classList.remove("show");
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden", "true");
+
+  app.classList.add("bonus500-freeze");
+
+  void powerOff.offsetWidth;
+  powerOff.classList.add("show");
+
+  window.setTimeout(function () {
+    powerOff.classList.remove("show");
+    app.classList.remove("bonus500-freeze");
+
+    slashAudio.pause();
+    slashAudio.currentTime = 0;
+
+prepareAudio().then(function () {
+  slashAudio.volume = 1;
+  slashAudio.currentTime = 0;
+
+  slashAudio.play().then(function () {
+    console.log("切り裂き音の再生成功");
+  }).catch(function (error) {
+    console.error("切り裂き音の再生失敗:", error);
+  });
+}).catch(function (error) {
+  console.error("音声準備に失敗:", error);
+});
+
+    overlay.setAttribute("aria-hidden", "false");
+    void overlay.offsetWidth;
+    overlay.classList.add("show");
+  }, 900);
+
+  window.setTimeout(function () {
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+  }, 3900);
+}
       function showBattleReady() {
         const readyStatIds = {
           hp: "readyHp", attack: "readyAttack", defense: "readyDefense",
@@ -1860,6 +2133,7 @@
         const minimum = rushSpin ? 15 : 0;
         const maximum = rushSpin ? 20 : nextNormalSpin <= 5 ? 5 : 20;
         const upperRushValue = upperRushSpin ? [20, 30, 40, 50][Math.floor(Math.random() * 4)] : null;
+        const upperRush500Bonus = upperRushSpin;
         const results = statSlots.map(function () {
           return upperRushSpin ? upperRushValue : rollValue(minimum, maximum);
         });
@@ -1887,10 +2161,15 @@
             playScoreSound(upperRushSpin ? maximum - minimum : result - minimum, maximum - minimum);
             reelsStopped += 1;
             if (reelsStopped === reels.length) finishSpin();
-          }, 1000 + index * 140);
+          }, (1000 + index * 140) * (upperRush500Bonus ? 4 : 1));
         });
 
         function finishSpin() {
+          if (upperRush500Bonus) {
+          Object.keys(state.stats).forEach(function (key) {
+          state.stats[key] += 500;
+          });
+        }
           let multiplierBonus = null;
           let awakeningResult = null;
           let upperRushTriggered = false;
@@ -1930,7 +2209,18 @@
             markRushTriggered ||
             (consumedMarkType === "white" && Math.random() < .1)
           );
-          if (rushHit) state.rushSpinsRemaining += 3;
+          if (rushHit) {
+         state.rushSpinsRemaining += 3;
+         runRushCount += 1;
+        }
+
+         if (upperRushTriggered) {
+         runUpperRushCount += 1;
+        }
+
+         if (awakeningResult && awakeningResult.hit) {
+         runAwakeningCount += 1;
+        }
           spinning = false;
           const completedRun = state.normalSpins >= 10 && state.rushSpinsRemaining === 0 && upperRushSpinsRemaining === 0;
           state.trainingActive = !completedRun;
@@ -1961,6 +2251,13 @@
             render();
           };
           saveState();
+
+          if (upperRush500Bonus) {
+            run500BonusCount += 1;
+            show500BonusAward(revealTrainingState);
+            return;
+          }
+
           if (highAwakening) {
             showAwakeningAward(multiplierBonus, awakeningRush, prepareAwakening);
           } else if (rushHit || upperRushTriggered) {
@@ -1999,15 +2296,17 @@
         }
       }
 
+       
       function startBattleRun() {
         if (battling || specialTransitionActive) return;
         stopScreenMusic();
         $("battleView").classList.remove("result-mode");
         hideStreakAnnouncement();
-        battleRunWins = 0;
+       
         battling = true;
         startBattleMusic();
         playBattleStartSound();
+
         let playerHp = state.stats.hp;
         let reviveAttemptsRemaining = state.stats.wisdom >= 150 ? 1 : 0;
         let additionalReviveGranted = false;
@@ -2025,15 +2324,8 @@
         selectTab("battle");
         render();
 
-       function updateBattleSpeed() {
-    const hpSpeedMultiplier = playerHp * 2 >= state.stats.hp
-        ? 20
-        : playerHp * 10 >= state.stats.hp * 3 ? 5 : 1;
-
-    battleSpeedMultiplier = hpSpeedMultiplier > 1
-        ? hpSpeedMultiplier
-        : selectedBattleSpeed;
-
+      function updateBattleSpeed() {
+    battleSpeedMultiplier = selectedBattleSpeed;
     fastBattle = battleSpeedMultiplier >= 20;
 
     const arena = $("battleArena");
@@ -2041,6 +2333,7 @@
     arena.classList.toggle("speed-2", battleSpeedMultiplier === 2);
     arena.classList.toggle("speed-5", battleSpeedMultiplier === 5);
     arena.classList.toggle("speed-10", battleSpeedMultiplier === 10);
+    arena.classList.toggle("speed-20", battleSpeedMultiplier === 20);
 
     const speedControl = $("battleSpeedControl");
 
@@ -2051,44 +2344,11 @@
         );
     });
 
-    speedControl.classList.toggle("hp-override", hpSpeedMultiplier > 1);
+    speedControl.classList.remove("hp-override");
 
-    $("battleSpeedStatus").textContent = hpSpeedMultiplier > 1
-        ? "×" + battleSpeedMultiplier
-        : "×" + battleSpeedMultiplier;
+    $("battleSpeedStatus").textContent = "×" + battleSpeedMultiplier;
 }
-function updateBattleSpeed() {
-    const hpSpeedMultiplier = playerHp * 2 >= state.stats.hp
-        ? 20
-        : playerHp * 10 >= state.stats.hp * 3 ? 5 : 1;
 
-    battleSpeedMultiplier = hpSpeedMultiplier > 1
-        ? hpSpeedMultiplier
-        : selectedBattleSpeed;
-
-    fastBattle = battleSpeedMultiplier >= 20;
-
-    const arena = $("battleArena");
-    arena.classList.toggle("fast-battle", fastBattle);
-    arena.classList.toggle("speed-2", battleSpeedMultiplier === 2);
-    arena.classList.toggle("speed-5", battleSpeedMultiplier === 5);
-    arena.classList.toggle("speed-10", battleSpeedMultiplier === 10);
-
-    const speedControl = $("battleSpeedControl");
-
-    speedControl.querySelectorAll("[data-battle-speed]").forEach(function (button) {
-        button.setAttribute(
-            "aria-pressed",
-            String(Number(button.dataset.battleSpeed) === selectedBattleSpeed)
-        );
-    });
-
-    speedControl.classList.toggle("hp-override", hpSpeedMultiplier > 1);
-
-    $("battleSpeedStatus").textContent = hpSpeedMultiplier > 1
-        ? "×" + battleSpeedMultiplier
-        : "×" + battleSpeedMultiplier;
-}
         activeBattleSpeedUpdater = updateBattleSpeed;
 
         function updateBattleBackdrop() {
@@ -2126,13 +2386,20 @@ function updateBattleSpeed() {
           return milliseconds / battleSpeedMultiplier;
         }
 
-        function updateHp() {
-          $("playerHpLabel").textContent = "HP " + Math.max(0, playerHp) + " / " + state.stats.hp;
-          $("enemyHpLabel").textContent = "HP " + Math.max(0, enemyHp) + " / " + enemy.hp;
-          $("playerHpBar").style.width = Math.max(0, playerHp / state.stats.hp * 100) + "%";
-          $("enemyHpBar").style.width = Math.max(0, enemyHp / enemy.hp * 100) + "%";
-          updateBattleSpeed();
-        }
+    function updateHp() {
+    $("playerHpLabel").textContent = "HP " + Math.max(0, playerHp) + " / " + state.stats.hp;
+    $("enemyHpLabel").textContent = "HP " + Math.max(0, enemyHp) + " / " + enemy.hp;
+    $("playerHpBar").style.width = Math.max(0, playerHp / state.stats.hp * 100) + "%";
+    $("enemyHpBar").style.width = Math.max(0, enemyHp / enemy.hp * 100) + "%";
+
+    // HPが30％を切ったら画像を変更
+    $("battleKantaImage").src =
+    playerHp / state.stats.hp < 0.5
+      ? "kanta-yowar.png"
+      : "kanta-rush.png";
+
+  updateBattleSpeed();
+}
 
         function animateAttack(actor, damage, special) {
           playBattleAttackSound(actor, special, fastBattle);
@@ -2173,14 +2440,21 @@ function updateBattleSpeed() {
           state.bestStreak = Math.max(getBestStreak(), battleRunWins);
           state.runCompleted = true;
           runHistory.unshift({
-            date: new Date().toISOString(),
-            streak: battleRunWins,
-            bestStreak: state.bestStreak,
-            stats: {
-              hp: state.stats.hp, attack: state.stats.attack, defense: state.stats.defense,
-              speed: state.stats.speed, wisdom: state.stats.wisdom
-            }
-          });
+           date: new Date().toISOString(),
+          streak: battleRunWins,
+          bestStreak: state.bestStreak,
+          rushCount: runRushCount,
+          upperRushCount: runUpperRushCount,
+          awakeningCount: runAwakeningCount,
+          bonus500Count: run500BonusCount,
+          stats: {
+          hp: state.stats.hp,
+          attack: state.stats.attack,
+          defense: state.stats.defense,
+          speed: state.stats.speed,
+          wisdom: state.stats.wisdom
+         }
+        });
           saveHistory();
           addBattleLine("かんたは力つきた……今回の連戦はここまで！");
           $("battleOutcome").textContent = "今回の結果：" + battleRunWins + "連勝！";
@@ -2330,6 +2604,11 @@ function updateBattleSpeed() {
 
       function showHome() {
         if (spinning || battling) return;
+        battleRunWins = 0;
+        runRushCount = 0;
+        runUpperRushCount = 0;
+        runAwakeningCount = 0;
+        run500BonusCount = 0;
         $("homeView").classList.add("active");
         $("homeView").setAttribute("aria-hidden", "false");
         $("trainingView").classList.add("hidden");
@@ -2343,6 +2622,11 @@ function updateBattleSpeed() {
 
       $("spinButton").addEventListener("click", startTrainingRun);
       $("startButton").addEventListener("click", function () {
+      console.log("① スタート処理開始");
+        console.log("スタートボタンをクリック", {
+          spinning: spinning,
+          battling: battling
+        });
         if (spinning || battling) return;
         state.stats = JSON.parse(JSON.stringify(initialState.stats));
         state.normalSpins = 0;
@@ -2352,7 +2636,9 @@ function updateBattleSpeed() {
         state.trainingActive = false;
         state.runCompleted = false;
         saveState();
+        console.log("② saveState完了");
         render();
+        console.log("③ render完了");
         $("battleView").classList.remove("result-mode");
         $("homeView").classList.remove("active");
         $("homeView").setAttribute("aria-hidden", "true");
